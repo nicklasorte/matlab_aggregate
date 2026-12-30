@@ -78,7 +78,7 @@ for k = 1:height(want)
         run_bad(k) = true;
     end
 end
-for name = want.name(want.type == "choice" & ~ismember(want.name, ["tx_source", "rx_gain_model", "pointing_method"])).'
+for name = want.name(want.type == "choice" & ~ismember(want.name, ["run_mode", "tx_source", "rx_gain_model", "pointing_method"])).'
     in.Run.(name) = str2double(in.Run.(name));   % the 0/1/3 choices
 end
 
@@ -92,9 +92,9 @@ for sheet = ["Locations", "Points", "Satellites", "Selectivity"]
     end
 end
 
-bad = [bad; run_problems(in.Run, want, run_cell, run_bad); site_problems(in)];
+bad = [bad; run_problems(in.Run, want, run_cell, run_bad); site_problems(in); single_entry_problems(in, want, run_cell, run_bad)];
 in.base_station_file = "";
-if in.Run.base_station_file ~= "" && ismember(in.Run.tx_source, ["base_stations", "ue_per_sector"])
+if in.Run.run_mode ~= "single_entry" && in.Run.base_station_file ~= "" && ismember(in.Run.tx_source, ["base_stations", "ue_per_sector"])
     in.base_station_file = fullfile(fileparts(string(which_file(file))), in.Run.base_station_file);
     if ~isfile(in.base_station_file)
         bad(end + 1, 1) = run_cell(want.name == "base_station_file") + ": no file " + in.base_station_file;
@@ -105,12 +105,14 @@ if ~isempty(bad)
 end
 
 in.Run.reliability = unique(in.Run.reliability);
+in.Run.single_reliability = unique(in.Run.single_reliability);
+in.Run.ue_single_reliability = unique(in.Run.ue_single_reliability);
 in.Run.mitigation_dB = unique(in.Run.mitigation_dB);
 blank = cellfun(@(m) any(isnan(m)), in.Locations.array_mitigation);
 in.Locations.array_mitigation(blank) = {in.Run.mitigation_dB};
 in.Locations.array_mitigation = cellfun(@unique, in.Locations.array_mitigation, UniformOutput=false);
 in.Run.phase_revs = unique(in.Run.phase_revs(~isnan(in.Run.phase_revs)));       % none: 1-by-0
-for name = ["Noise_TempK", "rx_ant_gain_dbi", "in_ratio", "mc_percentile"]
+for name = ["Noise_TempK", "rx_ant_gain_dbi", "tx_height_m", "in_ratio", "mc_percentile"]
     in.Locations.(name) = fillmissing(in.Locations.(name), "constant", in.Run.(name));
 end
 end
@@ -131,15 +133,26 @@ at = @(name) find(want.name == name);
 uses.base_stations = ["base_station_file", "bs_eirp_dbm_mhz"];
 uses.ue_grid = ["ue_eirp_dbm", "ue_height_m", "ue_grid_km"];
 uses.ue_per_sector = ["base_station_file", "ue_eirp_dbm", "ue_height_m", "ue_per_sector", "ue_max_dist_km"];
-if ~already(at("tx_source"))
+if ~already(at("tx_source")) && ~already(at("run_mode"))
+    need = uses.(r.tx_source);
+    who = "tx_source " + r.tx_source + " needs it";
+    if r.run_mode == "single_entry" && r.tx_source == "ue_grid"
+        need = ["ue_eirp_dbm", "ue_height_m"];
+        who = "run_mode single_entry with tx_source ue_grid needs it";
+    elseif r.run_mode == "single_entry"           % no tower file: a grid of towers
+        need = "bs_eirp_dbm_mhz";
+        who = "run_mode single_entry needs it";
+    elseif r.run_mode == "both" && r.tx_source ~= "ue_grid"
+        need = [need, "bs_eirp_dbm_mhz"];
+    end
     for name = unique([uses.base_stations, uses.ue_grid, uses.ue_per_sector])
         k = at(name);
         is_blank = isequal(r.(name), "") || (isnumeric(r.(name)) && isnan(r.(name)));
-        used = ismember(name, uses.(r.tx_source));
+        used = ismember(name, need);
         if already(k)
             continue
         elseif used && is_blank
-            bad(end + 1, 1) = where(k) + ": blank; tx_source " + r.tx_source + " needs it"; %#ok<AGROW> error path
+            bad(end + 1, 1) = where(k) + ": blank; " + who; %#ok<AGROW> error path
         end
     end
 end
@@ -165,6 +178,48 @@ if ~already(at("mitigation_dB"))
 end
 if isnan(r.second_in_ratio) ~= isnan(r.second_mc_percentile) && ~any(already([at("second_in_ratio"), at("second_mc_percentile")]))
     bad(end + 1, 1) = "Run (second_in_ratio, second_mc_percentile): fill in both or neither";
+end
+end
+
+function bad = single_entry_problems(in, want, where, already)
+% What a single-entry run needs, when run_mode asks for one
+bad = strings(0, 1);
+r = in.Run;
+at = @(name) find(want.name == name);
+if ~ismember(r.run_mode, ["single_entry", "both"])
+    return
+end
+handset = r.tx_source == "ue_grid";
+lists = ["single_reliability", "ue_single_reliability"];
+list = lists(1 + handset);
+for name = ["grid_spacing", "single_reliability"]
+    if ~handset && all(isnan(r.(name))) && ~already(at(name))
+        bad(end + 1, 1) = where(at(name)) + ": blank; run_mode " + r.run_mode + " needs it"; %#ok<AGROW> two inputs
+    end
+end
+[u, ~, j] = unique(r.(list));
+twice = u(accumarray(j(:), 1) > 1);
+if ~isempty(twice)
+    bad(end + 1, 1) = where(at(list)) + ": " + strjoin(compose("%.15g", twice), ", ") + " is there twice";
+end
+if ~handset && ~already(at("sim_radius_km")) && r.sim_radius_km < 8
+    bad(end + 1, 1) = where(at("sim_radius_km")) + ": single entry needs 8 km or more";
+end
+L = in.Locations(in.Locations.run == 1, :);
+h = fillmissing(L.tx_height_m, "constant", r.tx_height_m);
+gap = ~handset & isnan(h) & ~already(at("tx_height_m"));
+bad = [bad; "Locations row " + L.workbook_row(gap) + " (tx_height_m): " + L.data_label1(gap) + " needs a tower height here or on Run, because run_mode is " + r.run_mode];
+if r.tf_clutter == 3 && ~handset
+    rule = "With tf_clutter 3, it must be 20 (urban), 25 (suburban), or 35 (rural)";
+    if any(isnan(L.tx_height_m)) && ~isnan(r.tx_height_m) && ~ismember(r.tx_height_m, [20 25 35])
+        bad(end + 1, 1) = where(at("tx_height_m")) + ": " + r.tx_height_m + " m. " + rule;
+    end
+    odd = ~isnan(L.tx_height_m) & ~ismember(L.tx_height_m, [20 25 35]);
+    bad = [bad; "Locations row " + L.workbook_row(odd) + " (tx_height_m): " + L.tx_height_m(odd) + " m. " + rule];
+end
+if r.rx_gain_model == "s580"
+    several = arrayfun(@(x) nnz(in.Points.data_label1 == x) > 1, L.data_label1);
+    bad = [bad; "Locations row " + L.workbook_row(several) + ": " + L.data_label1(several) + " has several antennas on Points. Single entry with s580 takes one"];
 end
 end
 

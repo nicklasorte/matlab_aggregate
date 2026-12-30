@@ -15,6 +15,17 @@ file, `run_aggregate_rev1.m`, runs every part.
 | 3 | Mitigation: which towers turn off and which only lower their power |
 | 4 | The people inside each zone, by census tract, urban area, and PEA |
 
+## Quick start
+
+1. Download [`start_aggregate_rev1.m`](start_aggregate_rev1.m) into an empty folder.
+1. Open it in MATLAB, and press **Run**.
+
+It checks your toolboxes, downloads the code and the terrain, and runs a made-up
+example. No GitHub account is needed. To run your own workbook, set `workbook`
+at the top of the file.
+
+The rest of this page is for setting up the code yourself.
+
 ## Before you start
 
 - MATLAB R2025b with Mapping Toolbox and Statistics and Machine Learning Toolbox.
@@ -54,6 +65,14 @@ The job is made up: two receivers and 400 towers in Kansas. By default,
 
 Put the tower file beside the workbook. It has the columns `Latitude`,
 `Longitude`, `Height_M`, `AZI`, and `ID`.
+
+## Single entry
+
+`run_mode` on the `Run` sheet is `aggregate` by default. `single_entry` finds
+where one transmitter by itself exceeds the limit, and `both` runs the two.
+Single entry needs `tx_height_m`, `grid_spacing`, and `single_reliability`. Its
+results are in `single_entry/Rev<number>`, beside the aggregate's Rev folder. A
+coarse grid makes the zones too small, so compare with a 1 km grid.
 
 ## Repeat a run
 

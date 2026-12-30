@@ -25,8 +25,9 @@ function [cell_sim_data, run, fdr, cases] = aggregate_cell_sim_data_rev3(app, in
 %                          satellite s. One number for one dish, as in
 %                          single entry; 0 for flat
 %     Sat_ID               the satellites, separated by spaces
-%     Antenna_Pattern_Str  'itu_antenna_aperec015v01' for s580, '' for flat
-%     TF_Custom_Ant_Pattern   1 for s580, 0 for flat
+%     Antenna_Pattern_Str  'itu_antenna_aperec015v01' for s580, 'flat_gain' for
+%                          flat (2026-12-30)
+%     TF_Custom_Ant_Pattern   1: both are custom patterns
 %     rx_ant_gain_mb       peak gain for s580, the flat gain for flat
 %     freq_mhz             the receiver's tuned frequency
 %     rx_if_bw_mhz         bandwidth of the EIRP and the limit: 1 for base
@@ -199,7 +200,8 @@ t.second_in_ratio(:) = r.second_in_ratio;
 t.second_mc_percentile(:) = r.second_mc_percentile;
 t.dpa_second_threshold = fdr.limit_dbm - L.in_ratio + r.second_in_ratio;    % NaN without a second criterion
 t.Sat_ID = L.sat_id;
-t.TF_Custom_Ant_Pattern(:) = double(s580);
+t.TF_Custom_Ant_Pattern(:) = 1;
+t.Antenna_Pattern_Str(:) = "flat_gain";
 if s580
     t.Antenna_Pattern_Str(:) = "itu_antenna_aperec015v01";
 end

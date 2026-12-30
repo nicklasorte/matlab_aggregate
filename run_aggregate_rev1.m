@@ -36,6 +36,17 @@ function result = run_aggregate_rev1(varargin)
 %   A second run on the same Rev folder skips what is finished. Anyone who
 %   runs the same workbook, tower file, and Rev number gets the same draws.
 %
+%   Single entry. run_mode on the Run sheet is aggregate (the default),
+%   single_entry, or both. Single entry asks where one tower by itself exceeds
+%   the limit: Part 0 lays a grid of possible towers around each site, and
+%   Part 2 makes a zone, with its population, for each ITM time percentage in
+%   single_reliability and each reduction in array_mitigation. With tx_source
+%   ue_grid, it takes one handset at a time in place of one tower
+%   (run_single_entry_rev1). It uses the same sites, limit, gain, EIRP, and
+%   clutter, from the same workbook. Its Rev folder is single_entry/Rev<number>
+%   beside rev_folder, its steps are read to part2, and its results are in
+%   result.single_entry. With both, it runs first.
+%
 %   Transmitters. tx_source on the Run sheet is base_stations, the towers of
 %   the tower file, or ue_grid, a grid of handsets that Part 0 puts around
 %   each site. "Towers" above then means handsets, there is no tower file, and
@@ -124,6 +135,19 @@ result = struct(settings=s, stopped_after="read");
 % 1. read
 fprintf("DRAFT//PRE-DECISIONAL\nReading %s\n", s.workbook);
 in = read_aggregate_workbook_rev1(1, s.workbook);
+result.in = in;
+if in.Run.run_mode ~= "aggregate" && ~s.check_only && ~ismember(s.stop_after, ["read", "init"]) && ~isfolder(s.terrain_folder)
+    error("aggRun:Settings", "terrain_folder: set it, or the MATLAB_ITM_TERRAIN_DIR environment variable, to the folder of ITM terrain tiles. Single entry's Part 0 needs it, to leave out grid points in the sea.");
+end
+if in.Run.run_mode == "single_entry"
+    result.single_entry = run_single_entry_rev1(1, s, in);
+    result.summary = result.single_entry.summary;
+    result.stopped_after = result.single_entry.stopped_after;
+    if s.check_only
+        fprintf("Checked only: nothing was written. Set check_only to false to run.\n");
+    end
+    return
+end
 if ~ismember(in.Run.tx_source, ["base_stations", "ue_grid"])
     error("aggRun:Settings", "tx_source %s isn't supported yet: Part 0 runs base_stations and ue_grid.", in.Run.tx_source);
 end
@@ -136,7 +160,6 @@ if last == numel(step_names) && ~s.check_only
     end
 end
 [cell_sim_data, ~, fdr, cases] = aggregate_cell_sim_data_rev3(1, in);
-result.in = in;
 if handsets
     if ~s.check_only && last > 2 && ~isfolder(s.terrain_folder)
         error("aggRun:Settings", "terrain_folder: set it, or the MATLAB_ITM_TERRAIN_DIR environment variable, to the folder of ITM terrain tiles. Part 0 needs it, to leave out handsets on the sea.");
@@ -158,6 +181,9 @@ if last < find(step_names == "part3")
     for list = reshape(unique(lists(lists ~= "0")), 1, [])
         fprintf("Note: the mitigation is %s dB at %d site(s). Part 3 uses it, and this run stops before Part 3: set stop_after to ""part3"" or ""part4"".\n", list, nnz(lists == list));
     end
+end
+if in.Run.run_mode == "both"                       % after every check of the aggregate, so a mistake there stops the run at once
+    result.single_entry = run_single_entry_rev1(1, s, in);
 end
 if s.check_only || last == 1
     print_summary(result.summary, "Checked only: nothing was written. Set check_only to false to run.", in.Run, true);

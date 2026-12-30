@@ -40,6 +40,9 @@ function out = init_aggregate_rev_folder_rev1(app, workbook, rev_folder, opts)
 %                 no other server is working in the folder. It also builds a
 %                 folder again that a stopped build left with no record
 %     tf_itm_dll  0 (default) matlab_itm. It is one of the settings compared
+%     pipeline    "aggregate" (default), or "single_entry": the site rows of
+%                 single_entry_cell_sim_data_rev1, with no tower file. Give each
+%                 pipeline its own folder
 %     wait_s      how long to wait for another server's build (default 600)
 %
 %   Output struct: in (the workbook), towers (no rows for ue_grid), cell_sim_data, run, fdr,
@@ -67,6 +70,7 @@ arguments
     opts.tf_itm_dll (1, 1) double {mustBeMember(opts.tf_itm_dll, [0 1])} = 0
     opts.wait_s (1, 1) double {mustBeNonnegative} = 600
     opts.tf_update (1, 1) logical = false
+    opts.pipeline (1, 1) string {mustBeMember(opts.pipeline, ["aggregate", "single_entry"])} = "aggregate"
 end
 rev_folder = strip(rev_folder, "right", filesep);
 [~, leaf] = fileparts(rev_folder);
@@ -76,21 +80,29 @@ end
 
 % Everything is read and checked before anything is written
 in = read_aggregate_workbook_rev1(app, workbook);
-if in.Run.tx_source == "ue_grid"                  % handsets: Part 0 makes the grid of each site
+single = opts.pipeline == "single_entry";
+handsets = ~single && in.Run.tx_source == "ue_grid";
+builder = "aggregate_cell_sim_data_rev3";
+if single || handsets                              % Part 0 makes the grid of each site
     towers = array2table(zeros(0, 6), VariableNames=["latitude", "longitude", "height_m", "azimuth_deg", "id", "area_code"]);
     tower_sha = "";
 else
     towers = read_base_stations_rev1(app, in.base_station_file);
     tower_sha = file_sha256_rev1(in.base_station_file);
 end
-[cell_sim_data, run, fdr, cases] = aggregate_cell_sim_data_rev3(app, in);
+if single
+    builder = "single_entry_cell_sim_data_rev1";
+    [cell_sim_data, run, fdr, cases] = single_entry_cell_sim_data_rev1(app, in);
+else
+    [cell_sim_data, run, fdr, cases] = aggregate_cell_sim_data_rev3(app, in);
+end
 run.tf_itm_dll = opts.tf_itm_dll;
 record = struct(workbook_sha256=file_sha256_rev1(workbook), tower_file_sha256=tower_sha, ...
-    code_sha256=aggregate_build_code_sha256_rev1(), ...
+    code_sha256=aggregate_build_code_sha256_rev1(opts.pipeline), ...
     settings=struct(tf_itm_dll=opts.tf_itm_dll, builder="init_aggregate_rev_folder_rev1", ...
-    cell_sim_data_builder="aggregate_cell_sim_data_rev3"));
+    cell_sim_data_builder=builder));
 record.cell_sim_data = cell_sim_data;
-if in.Run.tx_source == "ue_grid"                  % the file that says where the United States ends
+if handsets                                        % the file that says where the United States ends
     [~, record.us_boundary_sha256] = part0_us_boundary_rev1();
 end
 out = struct(reused=true, updated=strings(0, 1), set_aside=strings(0, 1), files=strings(0, 1));
@@ -161,7 +173,7 @@ d = dir(rev_folder);
 other = setdiff(string({d.name}), [".", "..", "aggregate_building.txt"]);
 other = other(~startsWith(other, ".") & ~matches(other, regexpPattern("tp[0-9a-f_\-]{30,}(\.part)?\.mat")));   % a killed save leaves tp<number>.mat
 if ~isempty(other) && ~taken_over               % after a stopped build, they are its files, and are written again
-    ours = is_aggregate_folder(rev_folder);
+    ours = is_our_folder(rev_folder, single);
     if ~(ours && opts.tf_update)
         delete(claim);
         if ours
@@ -173,7 +185,10 @@ end
 try
     out.set_aside = part0_set_aside_rev1(app, rev_folder, labels);
     files = write_rev_folder_rev1(app, rev_folder, cell_sim_data, run);
-    files = [files(:); write_aggregate_run_files_rev1(app, rev_folder, cell_sim_data, run, towers)];
+    files = files(:);
+    if ~single
+        files = [files; write_aggregate_run_files_rev1(app, rev_folder, cell_sim_data, run, towers)];
+    end
     save_atomic_rev1(fullfile(rev_folder, "aggregate_cases.mat"), struct(aggregate_cases=cases));
     save_atomic_rev1(record_file, struct(aggregate_rev_record=record));   % last: a Rev folder without it isn't ready
 catch e
@@ -188,12 +203,13 @@ out.reused = false;
 out.files = [files; fullfile(rev_folder, ["aggregate_cases.mat"; "aggregate_rev_record.mat"])];
 end
 
-function tf = is_aggregate_folder(rev_folder)
+function tf = is_our_folder(rev_folder, single)
 % True when this function wrote the folder's cell_sim_data.mat, which comes first
 tf = false;
 try
     c = load(fullfile(rev_folder, "cell_sim_data.mat"), "cell_sim_data").cell_sim_data;
-    tf = iscell(c) && any(string(c(1, :)) == "tower_file_sha256");
+    names = ["tower_file_sha256", "sizing_mode"];  % a column that each pipeline's rows have and the other's don't
+    tf = iscell(c) && any(string(c(1, :)) == names(1 + single));
 catch                                              % missing or damaged: not known to be ours
 end
 end

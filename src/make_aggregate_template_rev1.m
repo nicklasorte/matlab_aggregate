@@ -98,7 +98,7 @@ for sheet = ["Locations", "Run", setdiff(sheets, ["Locations", "Run"], "stable")
 end
 writecell(cellstr([top; repmat("", 1, 6); "sheet", "name", "what it is", "unit", "allowed", "if blank"; ...
     cols.sheet, cols.name, cols.help, cols.unit, limits, blank]), file, Sheet="README");
-for name = ["mitigation_dB", "phase_revs"]
+for name = ["mitigation_dB", "phase_revs", "single_reliability", "ue_single_reliability"]
     text_format(file, "Run", "B" + (find(r.name == name) + 1));
 end
 end

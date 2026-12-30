@@ -186,7 +186,9 @@ classdef test_redteam_operation_rev1 < matlab.unittest.TestCase
             used = string(matlab.codetools.requiredFilesAndProducts(cellstr(fullfile(src, "init_aggregate_rev_folder_rev1.m"))));
             [folder, name] = fileparts(used);
             [~, listed] = aggregate_build_code_sha256_rev1();
-            tc.verifyEqual(sort(listed), unique(name(folder == src)).');
+            tc.verifyEqual(sort([listed; "single_entry_cell_sim_data_rev1"]), unique(name(folder == src)).');
+            [~, single] = aggregate_build_code_sha256_rev1("single_entry");
+            tc.verifyEqual(sort(single), unique(name(folder == src)).');
         end
         function stopped_build_of_this_session_can_be_restarted(tc)
             % Ctrl+C leaves a claim that names this MATLAB process. The same

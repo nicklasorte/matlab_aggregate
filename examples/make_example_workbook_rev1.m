@@ -28,7 +28,7 @@ v.Run = struct(tx_source="base_stations", base_station_file="towers.xlsx", bs_ei
     sim_radius_km=64, min_binaray_spacing=1, margin=0, move_list_margin=1, example_sites="A");
 v.Locations = table(["A"; "B"], ["yes"; "yes"], ["0:10:30"; "0"], [38.5; 38.7], [-98.5; -98.2], [12; 10], [2001; 2001], ["c1"; "c1"], ...
     VariableNames=["data_label1", "run", "array_mitigation", "latitude", "longitude", "rx_height_m", "rx_tuned_mhz", "selectivity_curve"]);
-v.Selectivity = table(["c1"; "c1"], [1000; 5000], [3; 60], VariableNames=["curve_id", "offset_khz", "attenuation_db"]);
+v.Selectivity = table(["c1"; "c1"], [500; 2000], [3; 60], VariableNames=["curve_id", "offset_khz", "attenuation_db"]);
 book = fullfile(folder, "example.xlsx");
 if isfile(book)
     delete(book);
