@@ -17,12 +17,14 @@ file, `run_aggregate_rev1.m`, runs every part.
 
 ## Quick start
 
-1. Download [`start_aggregate_rev1.m`](start_aggregate_rev1.m) into an empty folder.
+1. Download [`init_aggregate_starter_rev1.m`](init_aggregate_starter_rev1.m) into an
+   empty folder.
 1. Open it in MATLAB, and press **Run**.
 
-It checks your toolboxes, downloads the code and the terrain, and runs a made-up
-example. No GitHub account is needed. To run your own workbook, set `workbook`
-at the top of the file.
+The script downloads the code and the terrain, runs a made-up example through every
+part, and prints the total time. No GitHub account is needed. To run your own
+workbook, put it in the same folder, and set `excel_file` and `rev_number` at the top
+of the script.
 
 The rest of this page is for setting up the code yourself.
 
