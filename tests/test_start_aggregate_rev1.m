@@ -17,7 +17,8 @@ classdef test_start_aggregate_rev1 < matlab.unittest.TestCase
             p = agg_test_case_rev1("paths");
             tc.assumeNotEmpty(p, "matlab_single_entry not found");
             root = fileparts(fileparts(mfilename("fullpath")));
-            for f = [p, fullfile(root, "examples"), root]
+            starter = fileparts(string(dir(fullfile(root, "**", "start_aggregate_rev1.m")).folder) + filesep);    % the top folder, or one of its own
+            for f = [p, fullfile(root, "examples"), starter]
                 tc.applyFixture(matlab.unittest.fixtures.PathFixture(f));
             end
             tc.Mse = fileparts(p(3));
@@ -46,6 +47,12 @@ classdef test_start_aggregate_rev1 < matlab.unittest.TestCase
                 tc.verifyError(@() start_aggregate_rev1(b{1}{:}, "folder", tc.Tmp), "aggStart:Settings");
             end
             tc.verifyFalse(isfolder(fullfile(tc.Tmp, "code")));
+        end
+
+        function rev_number_is_already_set(tc)
+            % Pressing Run with nothing filled in makes Rev1
+            text = fileread(which("start_aggregate_rev1"));
+            tc.verifyMatches(text, "s\.rev_number\s+= 1;");
         end
 
         function files_that_arent_a_download_stay(tc)
