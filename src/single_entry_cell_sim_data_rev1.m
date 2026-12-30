@@ -24,8 +24,11 @@ function [cell_sim_data, run, fdr, cases] = single_entry_cell_sim_data_rev1(app,
 %   the whole carrier, and so is the limit. The height is ue_height_m, and
 %   every handset has P.2108 clutter. Part 2 adds the clutter at the same
 %   percentage as the ITM path loss, so ue_single_reliability 50 is 50% and
-%   50%. Spacing and radius are ue_single_grid_km and ue_single_radius_km, and
-%   there is no mitigation.
+%   50%. The clutter is 0 dB under 0.25 km. From 0.25 km it follows the P.2108
+%   curve, which is flat past 2 km (2026-12-30). Under 1 km, the path loss is
+%   free space, because ITM starts at 1 km. Spacing and radius are
+%   ue_single_grid_km and ue_single_radius_km. The spacing is also the distance to
+%   the closest grid point (min_dist_km). There is no mitigation.
 %
 %   dpa_threshold and required_pathloss are single entry's own
 %   (part0_dpa_threshold_rev1), with its constant and its rounding to a whole
@@ -95,6 +98,10 @@ end
 cell_sim_data(1, end + 1:end + 2) = {'sizing_mode', 'steps_per_distance'};
 cell_sim_data(2:end, end - 1) = {2};
 cell_sim_data(2:end, end) = {30};
+if handset                                         % points from one step out, not from 1 km
+    cell_sim_data(1, end + 1:end + 2) = {'min_spacing_km', 'min_dist_km'};
+    cell_sim_data(2:end, end - 1:end) = {spacing_km};
+end
 data_header = cell_sim_data(1, :).';
 for k = 2:size(cell_sim_data, 1)
     [limit, loss] = part0_dpa_threshold_rev1(app, cell_sim_data(k, :), data_header, run.bs_eirp_reductions);

@@ -207,7 +207,7 @@ classdef test_single_entry_run_rev1 < matlab.unittest.TestCase
             tc.verifyLessThan(abs(get("fdr_dB")), 0.5);
             tc.verifyEqual(get("required_pathloss"), ceil(26 - limit));
             tc.verifyEqual([get("tx_height_m"), get("grid_spacing"), get("sim_radius_km"), get("reliability"), get("mitigation_dB"), get("tf_clutter"), get("rx_if_bw_mhz")], ...
-                repmat([2 0.25 16 50 0 1 10], 2, 1));
+                repmat([2 0.1 8 50 0 1 10], 2, 1));
             tc.verifyEqual([run.bs_eirp_reductions, run.tf_clutter, run.reliability], [26 1 50]);
             tc.verifyEqual(string(tc.cells(c, "tx_source")), ["grid"; "grid"]);
             v.Run.ue_eirp_dbm = NaN;
@@ -230,7 +230,17 @@ classdef test_single_entry_run_rev1 < matlab.unittest.TestCase
             cl = f("P2108_clutter_loss").clutter_loss;
             bs = load(fullfile(r.single_entry.rev_folder, "K1", "K1_sim_array_list_bs.mat")).sim_array_list_bs;
             km = distance(38.5, -98.5, bs(:, 1), bs(:, 2), wgs84Ellipsoid("km"));
-            tc.verifyEqual(cl, p2108_terrestrial_rev1(2, km, 50), AbsTol=1e-6);
+            % 0 dB under 0.25 km, then the P.2108 curve, flat past 2 km. By hand
+            % at 2 GHz and 50%: L_s = 32.98 + 23.9*log10(d) + 3*log10(2) = 33.88 at
+            % 1 km and 41.08 at 2 km, and L_l = -2*log10(10^(-5*log10(2) - 12.5) +
+            % 10^-16.5) = 28.01, so -5*log10(10^-5.602 + 10^(-0.2*L_s)) is 27.87 at
+            % 1 km and 28.00 at 2 km
+            tc.verifyEqual(min(km), 0.1, AbsTol=1e-6);
+            tc.verifyEqual(unique(cl(km < 0.2499)), 0);
+            on = km >= 0.2501;
+            tc.verifyEqual(cl(on), p2108_terrestrial_rev1(2, km(on), 50), AbsTol=1e-6);
+            tc.verifyEqual([mean(cl(abs(km - 1) < 0.01)), mean(cl(abs(km - 2) < 0.01)), max(cl)], [27.87 28.00 28.00], AbsTol=0.02);
+            tc.verifyLessThan(abs(z.farthest_km - max(km(r.single_entry.summary.required_pathloss_db >= pl + cl))), 0.12);
             tc.verifyEqual(unique(bs(:, 3)), 2);
             tc.verifyEqual(z.n_points, nnz(r.single_entry.summary.required_pathloss_db >= pl + cl));
             tc.verifyGreaterThan(z.n_points, 0);

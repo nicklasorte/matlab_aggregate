@@ -173,7 +173,7 @@ if ~isempty(bad)
 end
 small = z(z.boundary == "under_nearest", :);
 if height(small) > 0
-    fprintf("NOTE: %d zone(s) have no grid point over the limit. Each is smaller than the closest grid point (%.1f km at most), not proven to be zero. A smaller spacing shows it, down to 1 km from the site.\n", ...
+    fprintf("NOTE: %d zone(s) have no grid point over the limit. Each is smaller than the closest grid point (%.1f km at most), not proven to be zero. A smaller spacing can show it.\n", ...
         height(small), max(small.nearest_km));
 end
 fprintf("Every percentage: %s\n", file);
