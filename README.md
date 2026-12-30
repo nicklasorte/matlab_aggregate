@@ -26,6 +26,10 @@ part, and prints the total time. No GitHub account is needed. To run your own
 workbook, put it in the same folder, and set `excel_file` and `rev_number` at the top
 of the script.
 
+To also run single entry and join the two zones, use
+[`init_union_starter_rev1.m`](init_union_starter_rev1.m) in the same way. See
+[Join the two zones](#join-the-two-zones).
+
 The rest of this page is for setting up the code yourself.
 
 ## Before you start
@@ -75,6 +79,23 @@ where one transmitter by itself exceeds the limit, and `both` runs the two.
 Single entry needs `tx_height_m`, `grid_spacing`, and `single_reliability`. Its
 results are in `single_entry/Rev<number>`, beside the aggregate's Rev folder. A
 coarse grid makes the zones too small, so compare with a 1 km grid.
+
+## Join the two zones
+
+With `run_mode` `both` and `stop_after` `part4`, the last step joins the two zones of
+each receiver. The aggregate part is the boundary of the transmitters that turn off.
+The results are in the `union` folder of the Rev folder, for each protection phase and
+mitigation:
+
+- `kml/`: one zone for each location, with its name
+- `phase<p>_<mitigation>_zones_by_area.xlsx`: the zones over each PEA, urban area, and
+  census tract, and the zones over several of them. A zone counts when it overlaps
+  the boundary of the area
+- PNG maps of the zones over the most PEAs
+
+`union_reliability` picks the time percentage of the single-entry zones, 50 by default.
+At 50%, a new transmitter just outside a zone can still exceed the limit alone for part
+of the time.
 
 ## Repeat a run
 

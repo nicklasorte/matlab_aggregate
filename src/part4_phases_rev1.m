@@ -33,12 +33,24 @@ function out = part4_phases_rev1(app, rev_folders, cell_sim_data, receivers, out
 %     phase     1 by phases struct: number and part4 (its output)
 %
 %   Name-value options: census, tf_recalc, and tf_maps, as in
-%   part4_population_rev1.
+%   part4_population_rev1. And:
+%     single_entry        the finished single-entry Rev folder of the same
+%                         receivers, or several folders. Each zone is then the union of the
+%                         aggregate's and single entry's (merge_zones_rev1).
+%                         "" (the default) counts the aggregate alone
+%     single_reliability  the ITM time percentage of the single-entry zones.
+%                         Needed with single_entry
+%     tf_circle           false leaves out the circles of the zone distance and the
+%                         zones by azimuth, so only the boundary (hull) is
+%                         counted. true by default
+%   The two runs have to be for the same receivers: antennas, path loss
+%   frequency, I/N, noise, receive gain and bandwidth, and EIRP. A difference stops the call and names the column.
 %
-%   Errors: agg:Part4 (a receiver in two folders, or in none of the rows of
+%   Errors: agg:Merge, agg:Part4 (a receiver in two folders, or in none of the rows of
 %   receivers, or a bad last_phase), and Part 4's.
 %
-%   Library: aggregate_zone_table_rev1, part4_population_rev1,
+%   Library: aggregate_zone_table_rev1, add_single_entry_rev1,
+%   part4_population_rev1,
 %   site_reductions_rev1.
 %
 %   DRAFT//PRE-DECISIONAL.
@@ -52,6 +64,9 @@ arguments
     opts.census struct = struct([])
     opts.tf_recalc (1, 1) logical = false
     opts.tf_maps (1, 1) logical = true
+    opts.single_entry (1, :) string = ""
+    opts.single_reliability (1, 1) double = NaN
+    opts.tf_circle (1, 1) logical = true
 end
 if isempty(cell_sim_data)
     cell_sim_data = arrayfun(@(f) load(fullfile(f, "cell_sim_data.mat")).cell_sim_data, rev_folders, UniformOutput=false);
@@ -82,6 +97,15 @@ if numel(unique(held)) < numel(held)
     error("agg:Part4", "A receiver is in more than one Rev folder: %s.", strjoin(unique(held(setdiff(1:numel(held), first))), ", "));
 end
 T = vertcat(T{:});
+if any(opts.single_entry ~= "")
+    if isnan(opts.single_reliability)
+        error("agg:Merge", "single_reliability is blank: which percentage of the single-entry zones to use?");
+    end
+    T = add_single_entry_rev1(app, T, cell_sim_data, opts.single_entry, opts.single_reliability);
+end
+if ~opts.tf_circle                                 % a site with no finished result keeps its row
+    T = T(~(ismember(T.shape, ["circle", "azimuth"]) & ismember(T.status, ["protected", "no_zone_needed"])), :);
+end
 if ~isfolder(out_folder)
     mkdir(out_folder);
 end
@@ -112,5 +136,5 @@ if isfile(file)
     delete(file);
 end
 writetable(summary, file);
-out = struct(summary=summary, phase=phase);
+out = struct(summary=summary, phase=phase, merged=T);
 end

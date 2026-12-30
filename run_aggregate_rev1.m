@@ -47,6 +47,14 @@ function result = run_aggregate_rev1(varargin)
 %   beside rev_folder, its steps are read to part2, and its results are in
 %   result.single_entry. With both, it runs first.
 %
+%   Union. With run_mode both and stop_after part4, the last step joins the
+%   two zones of each receiver (union_zones_rev1). The aggregate part is the
+%   boundary of the towers that turn off. <rev_folder>/union has a KML file
+%   with one named zone for each location, an Excel workbook of the zones over
+%   each PEA, urban area, and census tract, and maps, for each protection
+%   phase and mitigation. The result is in result.union.
+%   union_reliability has to be one of the percentages in single_reliability.
+%
 %   Transmitters. tx_source on the Run sheet is base_stations, the towers of
 %   the tower file, or ue_grid, a grid of handsets that Part 0 puts around
 %   each site. "Towers" above then means handsets, there is no tower file, and
@@ -120,6 +128,8 @@ s.check_only          = true;     % true: check everything, print the job, and s
 s.stop_after          = "part2";  % "read", "init", "part0", "part1", "part2", "part3" (mitigation), or "part4" (population)
 s.tf_recalculate      = false;    % true, or parts to redo in the same Rev folder: "part0" to "part4"
 s.tf_full_curve       = false;    % true: Part 2 also computes every distance step, as a check. Slower
+s.union_reliability   = 50;       % with run_mode "both" and stop_after "part4": the ITM time percentage of the single-entry zones in the union. NaN: no union
+s.tf_union            = false;    % true: stop at once when the workbook or stop_after wouldn't give the union
 s.matlab_single_entry = "";       % the matlab_single_entry folder; "" uses the MATLAB_SINGLE_ENTRY environment variable
 % ----------------------------------------------------------------------------
 
@@ -136,6 +146,19 @@ result = struct(settings=s, stopped_after="read");
 fprintf("DRAFT//PRE-DECISIONAL\nReading %s\n", s.workbook);
 in = read_aggregate_workbook_rev1(1, s.workbook);
 result.in = in;
+if s.tf_union && (in.Run.run_mode ~= "both" || last < numel(step_names) || isnan(s.union_reliability))
+    error("aggRun:Settings", "The union needs run_mode ""both"" on the Run sheet of the workbook (it is ""%s""), stop_after ""part4"", and a union_reliability.", in.Run.run_mode);
+end
+tf_union = in.Run.run_mode == "both" && last == numel(step_names) && ~isnan(s.union_reliability);
+if tf_union
+    have = in.Run.single_reliability;
+    if in.Run.tx_source == "ue_grid"
+        have = in.Run.ue_single_reliability;
+    end
+    if ~any(abs(have - s.union_reliability) < 1e-9)
+        error("aggRun:Settings", "union_reliability is %g%%, and the workbook's single-entry percentages are %s. Set one of them.", s.union_reliability, strjoin(compose("%g", have), " "));
+    end
+end
 if in.Run.run_mode ~= "aggregate" && ~s.check_only && ~ismember(s.stop_after, ["read", "init"]) && ~isfolder(s.terrain_folder)
     error("aggRun:Settings", "terrain_folder: set it, or the MATLAB_ITM_TERRAIN_DIR environment variable, to the folder of ITM terrain tiles. Single entry's Part 0 needs it, to leave out grid points in the sea.");
 end
@@ -298,6 +321,20 @@ last_phase = L.last_phase(L.run == 1);
 if ~isempty(other_revs) || (numel(unique(last_phase)) > 1 && ~anynan(last_phase))         % sites of more than one phase
     result.part4_phases = part4_phases_rev1(1, [other_revs, s.rev_folder], {}, L(~isnan(L.last_phase), :), s.rev_folder, tf_recalc=redo("part4") == 1);
     print_phases(result.part4_phases.summary);
+end
+
+% 8. The union with single entry
+if tf_union
+    revs = [string(s.rev_folder), other_revs];
+    [parent, leaf] = fileparts(strip(revs, "right", filesep));
+    singles = fullfile(parent, "single_entry", leaf);
+    lost = singles(~isfolder(singles));
+    if ~isempty(lost)
+        error("aggRun:Settings", "The union needs the single-entry run of each Rev folder in phase_revs. Missing: %s.", strjoin(lost, ", "));
+    end
+    keep = L.run == 1 | (~isempty(other_revs) & ~isnan(L.last_phase));
+    result.union = union_zones_rev1(1, revs, singles, L(keep, :), s.union_reliability, tf_recalc=redo("part4") == 1);
+    print_union(result.union, s.union_reliability);
 end
 end
 
@@ -531,6 +568,16 @@ fprintf("\nPeople inside, by protection phase\n%-6s %7s %10s %-18s %-9s %16s %10
 for j = find(p.shape ~= "azimuth").'
     fprintf("%-6d %7d %10d %-18s %-9s %16d %10.3f\n", p.phase(j), p.places(j), p.receivers(j), p.mitigation(j), p.shape(j), p.encumbered_population(j), 100*p.encumbered_fraction(j));
 end
+end
+
+function print_union(u, percent)
+% The people inside the union, and where the files are
+fprintf("\nUnion of the aggregate and single entry (%g%% of the time). DRAFT//PRE-DECISIONAL\n%-6s %7s %10s %-18s %16s %14s\n", percent, "phase", "places", "receivers", "mitigation", "people inside", "available (%)");
+for j = 1:height(u.summary)
+    q = u.summary(j, :);
+    fprintf("%-6d %7d %10d %-18s %16d %14.1f\n", q.phase, q.places, q.receivers, q.mitigation, q.encumbered_population, 100*(1 - q.encumbered_fraction));
+end
+fprintf("KML files: %s\nZones over each PEA, urban area, and tract: the workbooks <phase>_<mitigation>_zones_by_area.xlsx, and maps, in %s\n", fullfile(u.folder, "kml"), u.folder);
 end
 
 function print_population(part4)

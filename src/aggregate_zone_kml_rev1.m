@@ -11,9 +11,11 @@ function file = aggregate_zone_kml_rev1(app, zones, file)
 %   Direction. geopolyshape reads a clockwise ring as an outline and a
 %   counterclockwise one as a hole, so a counterclockwise outline would
 %   cover the whole earth but the zone (RT-210). So each ring is turned
-%   here: a ring inside an odd number of the others is a hole.
+%   here: a ring inside an odd number of the larger ones is a hole. The test
+%   point is inside the ring, not on its edge, because rings can touch (RT-318).
 %
-%   Built-ins: geopolyshape, polysplit, poly2cw, poly2ccw, inpolygon, and
+%   Built-ins: geopolyshape, polysplit, poly2cw, poly2ccw,
+%   polyshape, triangulation, incenter, inpolygon, and
 %   kmlwrite with a geospatial table.
 %   p2p_zone_kml_rev1 (matlab_single_entry) wasn't used: it needs a table of
 %   links.
@@ -52,10 +54,18 @@ end
 function [lat, lon] = turned(polygon)
 % Outlines clockwise, holes counterclockwise
 [lat, lon] = polysplit(polygon(:, 1), polygon(:, 2));
+w = warning("off", "MATLAB:polyshape:repairedBySimplify");
+restore = onCleanup(@() warning(w));
+size_of = cellfun(@(x, y) polyarea(x, y), lon, lat);
 for j = 1:numel(lat)
+    c = [lon{j}(1), lat{j}(1)];
+    s = polyshape(lon{j}, lat{j});
+    if s.NumRegions > 0
+        c = incenter(triangulation(s), 1);
+    end
     depth = 0;
-    for q = [1:j - 1, j + 1:numel(lat)]
-        depth = depth + inpolygon(lon{j}(1), lat{j}(1), lon{q}, lat{q});
+    for q = reshape(find(size_of > size_of(j)), 1, [])
+        depth = depth + inpolygon(c(1), c(2), lon{q}, lat{q});
     end
     if mod(depth, 2) == 0
         [lon{j}, lat{j}] = poly2cw(lon{j}, lat{j});

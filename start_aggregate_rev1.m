@@ -9,7 +9,9 @@ function result = start_aggregate_rev1(varargin)
 %        (ITM with terrain, and ITU-R P.2108 clutter), and the Monte Carlo
 %        that finds the turnoff list and the zone distance. The terrain
 %        tiles that it needs are downloaded into <folder>/terrain.
-%   The results are in <folder>/runs/Rev<rev_number>, and in result.
+%   The results are in <folder>/runs/Rev<rev_number>, and in result. With
+%   tf_union, it also runs single entry, and the joined zones are in
+%   runs/Rev<rev_number>/union.
 %
 %   Your own workbook. After the first run, make a blank one with
 %     make_aggregate_template_rev1("my_inputs.xlsx")
@@ -40,6 +42,8 @@ s.terrain_folder = "";        % ITM terrain tiles. "" is <folder>/terrain
 s.workers        = 0;         % parallel workers. 0 for none. The results are the same
 s.check_only     = false;     % true: check the workbook, print the job, and stop
 s.stop_after     = "part2";   % "part2" zone distances, "part3" mitigation too, "part4" population too
+s.tf_union       = false;     % true: also run single entry, and join the two zones: KML files and PEA tables. The workbook needs run_mode "both", and stop_after has to be "part4"
+s.union_reliability = 50;     % the ITM time percentage of the single-entry zones in the union
 s.version        = "main";    % "main" is the newest code. A commit repeats an older run
 % ----------------------------------------------------------------------------
 
@@ -62,15 +66,19 @@ if ~isfolder(s.terrain_folder)
     mkdir(s.terrain_folder);
 end
 if s.workbook == ""
-    s.workbook = fullfile(s.folder, "example", "example.xlsx");
+    mode = ["example", "aggregate"];
+    if s.tf_union
+        mode = ["example_union", "both"];
+    end
+    s.workbook = fullfile(s.folder, mode(1), "example.xlsx");
     if ~isfile(s.workbook)                         % a new copy would count as another workbook
-        s.workbook = make_example_workbook_rev1(fullfile(s.folder, "example"));
+        s.workbook = make_example_workbook_rev1(fullfile(s.folder, mode(1)), mode(2));
     end
     fprintf("No workbook is set, so this runs the made-up example: %s\n", s.workbook);
 end
 result = run_aggregate_rev1("workbook", s.workbook, "rev_folder", fullfile(s.folder, "runs", "Rev" + s.rev_number), ...
     "terrain_folder", s.terrain_folder, "matlab_single_entry", shared, "workers", s.workers, ...
-    "check_only", s.check_only, "stop_after", s.stop_after);
+    "check_only", s.check_only, "stop_after", s.stop_after, "tf_union", s.tf_union, "union_reliability", s.union_reliability);
 end
 
 % ------------------------------------------------------------------------

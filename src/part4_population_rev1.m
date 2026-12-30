@@ -134,6 +134,10 @@ if isfield(census_key, "files")
 end
 key = string(stable_hash_rev1({cellstr(T.data_label1), cellstr(T.site_id), cellstr(T.mitigation), cellstr(T.shape), cellstr(T.status), ...
     double(T.in_total), T.distance_km, T.n_towers, cellstr(T.note), T.polygon, census_key, char(tag), char(code)}));
+from = intersect(["aggregate_km", "single_km", "set_by"], string(T.Properties.VariableNames));
+if ~isempty(from)                                  % merged zones: which method set them is part of the result (RT-317)
+    key = string(stable_hash_rev1({char(key), cellstr(from), cellstr(T.set_by), T.aggregate_km, T.single_km}));
+end
 if ~opts.tf_recalc
     out = finished(final, key, opts.tf_maps);
     if ~isempty(out)
