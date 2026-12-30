@@ -123,6 +123,7 @@ function result = run_aggregate_rev1(varargin)
 s.workbook            = "";       % the input workbook (.xlsx). Keep the tower file beside it
 s.rev_folder          = "";       % an empty folder named Rev<number>, for example D:\agg\Rev1
 s.terrain_folder      = "";       % ITM terrain tiles, for Part 1. "" uses the MATLAB_ITM_TERRAIN_DIR environment variable
+s.terrain_download    = false;    % true: single entry and handsets download the terrain tiles that they need first. Part 1 always downloads its own
 s.workers             = 2;        % parallel workers for Parts 1, 2, and 3; 0 for none. The results are the same
 s.check_only          = true;     % true: check everything, print the job, and stop. false: run
 s.stop_after          = "part2";  % "read", "init", "part0", "part1", "part2", "part3" (mitigation), or "part4" (population)
@@ -161,6 +162,9 @@ if tf_union
 end
 if in.Run.run_mode ~= "aggregate" && ~s.check_only && ~ismember(s.stop_after, ["read", "init"]) && ~isfolder(s.terrain_folder)
     error("aggRun:Settings", "terrain_folder: set it, or the MATLAB_ITM_TERRAIN_DIR environment variable, to the folder of ITM terrain tiles. Single entry's Part 0 needs it, to leave out grid points in the sea.");
+end
+if s.terrain_download && ~s.check_only && ~ismember(s.stop_after, ["read", "init"])
+    get_tiles(in, s.terrain_folder);
 end
 if in.Run.run_mode == "single_entry"
     result.single_entry = run_single_entry_rev1(1, s, in);
@@ -568,6 +572,26 @@ fprintf("\nPeople inside, by protection phase\n%-6s %7s %10s %-18s %-9s %16s %10
 for j = find(p.shape ~= "azimuth").'
     fprintf("%-6d %7d %10d %-18s %-9s %16d %10.3f\n", p.phase(j), p.places(j), p.receivers(j), p.mitigation(j), p.shape(j), p.encumbered_population(j), 100*p.encumbered_fraction(j));
 end
+end
+
+function get_tiles(in, folder)
+% The tiles that Part 0 looks up: single entry's grid, and the handsets'
+handsets = in.Run.tx_source == "ue_grid";
+radius = [];
+if in.Run.run_mode ~= "aggregate" && ~handsets
+    radius = in.Run.sim_radius_km;
+elseif handsets
+    radius = in.Run.ue_sim_radius_km;
+end
+if isempty(radius)
+    return
+end
+if ~isfolder(folder)
+    mkdir(folder);
+end
+cell_sim_data = aggregate_cell_sim_data_rev3(1, in);
+points = cell_sim_data(2:end, string(cell_sim_data(1, :)) == "base_protection_pts");
+get_terrain_tiles_rev1(1, cell2mat(points), radius);
 end
 
 function print_union(u, percent)

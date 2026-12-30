@@ -78,7 +78,7 @@ if s.workbook == ""
 end
 result = run_aggregate_rev1("workbook", s.workbook, "rev_folder", fullfile(s.folder, "runs", "Rev" + s.rev_number), ...
     "terrain_folder", s.terrain_folder, "matlab_single_entry", shared, "workers", s.workers, ...
-    "check_only", s.check_only, "stop_after", s.stop_after, "tf_union", s.tf_union, "union_reliability", s.union_reliability);
+    "terrain_download", true, "check_only", s.check_only, "stop_after", s.stop_after, "tf_union", s.tf_union, "union_reliability", s.union_reliability);
 end
 
 % ------------------------------------------------------------------------
