@@ -1,0 +1,28 @@
+function order = mc_turnoff_order_rev1(app, S)
+%MC_TURNOFF_ORDER_REV1 The order towers are turned off in, for each antenna.
+%   order = MC_TURNOFF_ORDER_REV1(app, S) returns N-by-A: each column lists
+%   the rows of S, strongest median received power first, receive gain
+%   included. Ties go to the lower tower ID (S is sorted by ID).
+%   The median power uses path loss and clutter at 50%, by linear
+%   interpolation, or the nearest end of the list when 50% isn't inside it.
+%
+%   With one pointing, the old near-optimal loop (near_opt_sort_idx_man_azi_rev6)
+%   also turns off the strongest tower left each time, so tf_opt 0 and 1 give
+%   this same order.
+%
+%   Built-ins: interp1, sort (it keeps the order of equal values).
+%
+%   DRAFT//PRE-DECISIONAL.
+
+arguments
+    app %#ok<INUSA> app keeps the shared call signature
+    S (1, 1) struct
+end
+[n, p] = size(S.fixed_dbm);
+loss = S.loss_db + S.clutter_db;
+if numel(S.reliability) > 1
+    middle = min(max(50, S.reliability(1)), S.reliability(end));
+    loss = interp1(S.reliability, loss(:, :), middle);
+end
+[~, order] = sort(S.fixed_dbm - reshape(loss, n, p), 1, "descend");
+end

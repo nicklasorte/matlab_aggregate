@@ -1,1 +1,79 @@
 # matlab_aggregate
+
+DRAFT//PRE-DECISIONAL
+
+MATLAB code that finds how far from a receiver the transmitters of a network
+have to turn off, or lower their power, so that their **aggregate** interference
+stays under the receiver's limit. One Excel workbook holds every input, and one
+file, `run_aggregate_rev1.m`, runs every part.
+
+| Part | What it does |
+|---|---|
+| 0 | Reads the workbook, and finds the towers (or handsets) around each receiver |
+| 1 | Path loss (ITM with terrain) and clutter (ITU-R P.2108) for every path |
+| 2 | Monte Carlo: which transmitters turn off, and the zone distance, by binary search |
+| 3 | Mitigation: which towers turn off and which only lower their power |
+| 4 | The people inside each zone, by census tract, urban area, and PEA |
+
+## Before you start
+
+- MATLAB R2025b with Mapping Toolbox and Statistics and Machine Learning Toolbox.
+  Parallel Computing Toolbox is optional.
+- [matlab_single_entry](https://github.com/nicklasorte/matlab_single_entry), at the
+  commit in `config/dependencies_rev1.csv`, with its submodules:
+
+  ```bash
+  git clone --recurse-submodules https://github.com/nicklasorte/matlab_single_entry
+  ```
+
+- A folder for the ITM terrain tiles. Missing tiles are downloaded there.
+
+## Run the example
+
+```matlab
+addpath("src", "examples")
+setenv("MATLAB_SINGLE_ENTRY", "/path/to/matlab_single_entry")
+setenv("MATLAB_ITM_TERRAIN_DIR", "/path/to/terrain")
+book = make_example_workbook_rev1("example_run");
+result = run_aggregate_rev1("workbook", book, "rev_folder", "example_run/Rev1", ...
+    "check_only", false, "stop_after", "part3");
+```
+
+The job is made up: two receivers and 400 towers in Kansas. By default,
+`check_only` is true, and the run only checks the workbook and prints the job.
+
+## Make your own workbook
+
+`make_aggregate_template_rev1("my_inputs.xlsx")` writes a blank workbook. Its
+`README` sheet explains every input. The main sheets are the following:
+
+- `Locations`: one row for each receiver. `array_mitigation` holds the EIRP
+  reductions that Part 3 tries there, such as `0:10:30`. 0 alone skips Part 3.
+- `Run`: one value in each row, for every receiver.
+- `Selectivity`: the receivers' selectivity curves, for the FDR.
+
+Put the tower file beside the workbook. It has the columns `Latitude`,
+`Longitude`, `Height_M`, `AZI`, and `ID`.
+
+## Repeat a run
+
+The random draws depend on the seed, the number of the Rev folder, and the site
+label. Anyone who runs the same workbook in a folder with the same Rev number
+gets the same result. Several computers can work in one Rev folder.
+
+## Test
+
+```matlab
+runtests("tests")
+```
+
+Tests that need `matlab_single_entry` or the census data are filtered when it
+isn't there. On macOS, run a few test files at a time: MATLAB can hang after many
+parallel pools.
+
+## Limits
+
+- Path losses are drawn independently for each path. Losses that rise and fall
+  together can put the aggregate higher.
+- One pointing for each receiver. There is no rotating antenna yet.
+- The EIRP of a transmitter is one value, not a distribution.
