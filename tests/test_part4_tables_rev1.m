@@ -146,5 +146,19 @@ classdef test_part4_tables_rev1 < matlab.unittest.TestCase
             tc.verifyEqual(own.summary, out.summary);
             tc.verifyError(@() part4_phases_rev1(1, [a a], {csd_a, csd_a}, who, to, census=census, tf_maps=false), "agg:Part4");
         end
+
+        function each_receiver_with_no_place_is_its_own_place(tc)
+            % A and B have a blank site_id, and C and D share a place: 3 places
+            % for 4 receivers in phase 1. Only A and B are in phase 2
+            s = tc.sites();
+            s(4) = s(3);
+            s(4).label = "D";
+            [rev, csd] = part4_test_folder_rev1(tc.Tmp, s); %#ok<ASGLU> used in evalc
+            who = table(["A"; "B"; "C"; "D"], [""; missing; "P"; "P"], [2; 2; 1; 1], VariableNames=["data_label1", "site_id", "last_phase"]); %#ok<NASGU>
+            to = fullfile(tc.Tmp, "blank"); %#ok<NASGU>
+            [~, out] = evalc("part4_phases_rev1(1, rev, {csd}, who, to, census=part4_test_census_rev1(tc.Tracts), tf_maps=false)");
+            r = out.summary(out.summary.mitigation == "part2_distance", :);
+            tc.verifyEqual([r.phase, r.places, r.receivers], [1 3 4; 2 2 2]);
+        end
     end
 end

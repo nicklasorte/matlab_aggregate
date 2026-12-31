@@ -5,8 +5,9 @@ function file = aggregate_zone_kml_rev1(app, zones, file)
 %   polygon ([lat lon], closed; parts separated by a NaN row), and
 %   optionally description. With no polygon at all, no file is written and
 %   file comes back as "".
-%   The file is written under a temporary name and renamed, so nobody reads
-%   half of it.
+%   The file is written in a temporary folder beside it and moved into place, so
+%   nobody reads half of it. kmlwrite names the document after the file, so the
+%   temporary file has the final name.
 %
 %   Direction. geopolyshape reads a clockwise ring as an outline and a
 %   counterclockwise one as a hole, so a counterclockwise outline would
@@ -45,7 +46,10 @@ if ismember("description", string(zones.Properties.VariableNames))
 end
 gt = table(shape, string(zones.zone_id), VariableNames=["Shape", "Name"]);
 [folder, name] = fileparts(file);
-part = fullfile(folder, name + "_" + char(java.util.UUID.randomUUID) + ".part.kml");
+work = fullfile(folder, "part_" + string(java.util.UUID.randomUUID));
+mkdir(work);
+remove = onCleanup(@() rmdir(work, "s"));
+part = fullfile(work, name + ".kml");
 kmlwrite(part, gt, Name=cellstr(gt.Name), Description=cellstr(description), FaceAlpha=0.2, LineWidth=2);
 movefile(part, file, "f");
 end

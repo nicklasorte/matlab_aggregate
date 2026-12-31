@@ -347,5 +347,14 @@ classdef test_merge_zones_rev1 < matlab.unittest.TestCase
             end
             tc.verifyEqual(in, [true true false false]);
         end
+
+        function kml_document_has_the_files_name(tc)
+            % It was the temporary name, with a long random part
+            f = aggregate_zone_kml_rev1(1, table("z", {tc.box([38 39], [-100 -99])}, VariableNames=["zone_id", "polygon"]), fullfile(tc.Tmp, "my_zones.kml"));
+            name = string(regexp(fileread(f), "(?<=<name>).*?(?=</name>)", "match"));
+            tc.verifyEqual(sort(name), ["my_zones", "z"]);
+            d = dir(fullfile(tc.Tmp, "*my_zones*"));
+            tc.verifyEqual(string({d.name}), "my_zones.kml");            % nothing temporary stays
+        end
     end
 end
