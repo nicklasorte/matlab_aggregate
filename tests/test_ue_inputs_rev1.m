@@ -162,13 +162,13 @@ classdef test_ue_inputs_rev1 < matlab.unittest.TestCase
             % is 115.2 km: 115 is fine, and 115.4 isn't. 90% of 512 km is
             % 460.8 km: 460 is fine, and 461 asks for 1024. 90% of 10 km is 9
             for zone = [0 115]
-                tc.verifyEmpty(radius_note_rev1(zone, 128, "ue_grid", 1));
+                tc.verifyEmpty(radius_note_rev2(zone, 128, "ue_grid", 1));
             end
-            tc.verifySubstring(radius_note_rev1(115.4, 128, "ue_grid", 1), "handsets past the radius could make it longer. Run again with ue_sim_radius_km = 256");
-            tc.verifySubstring(radius_note_rev1(NaN, 128, "ue_grid", 1), "there is no zone inside the 128 km radius");
-            tc.verifyEmpty(radius_note_rev1(460, 512, "base_stations"));
-            tc.verifySubstring(radius_note_rev1(461, 512, "base_stations"), "towers past the radius could make it longer. Run again with sim_radius_km = 1024");
-            tc.verifyEmpty(radius_note_rev1(9, 10, "base_stations"));
+            tc.verifySubstring(radius_note_rev2(115.4, 128, "ue_grid", 1), "handsets past the radius could make it longer. Run again with ue_sim_radius_km = 256");
+            tc.verifySubstring(radius_note_rev2(NaN, 128, "ue_grid", 1), "there is no zone inside the 128 km radius");
+            tc.verifyEmpty(radius_note_rev2(460, 512, "base_stations"));
+            tc.verifySubstring(radius_note_rev2(461, 512, "base_stations"), "towers past the radius could make it longer. Run again with sim_radius_km = 1024");
+            tc.verifyEmpty(radius_note_rev2(9, 10, "base_stations"));
         end
 
         function radius_note_names_only_a_radius_that_runs(tc)
@@ -177,14 +177,14 @@ classdef test_ue_inputs_rev1 < matlab.unittest.TestCase
             % over 1,000,000: a spacing over 1024*sqrt(pi/1e6) = 1.815 km fits
             c = aggregate_input_columns_rev1();
             tc.verifyEqual(c.max(ismember(c.name, ["sim_radius_km", "ue_sim_radius_km"])), [2048; 2048]);
-            tc.verifySubstring(radius_note_rev1(1000, 1024, "base_stations"), "sim_radius_km = 2048");
-            note = radius_note_rev1(2000, 2048, "base_stations");
+            tc.verifySubstring(radius_note_rev2(1000, 1024, "base_stations"), "sim_radius_km = 2048");
+            note = radius_note_rev2(2000, 2048, "base_stations");
             tc.verifySubstring(note, "takes 2048 km at most");
             tc.verifyFalse(contains(note, "4096"));
-            note = radius_note_rev1(480, 512, "ue_grid", 1);
+            note = radius_note_rev2(480, 512, "ue_grid", 1);
             tc.verifyFalse(contains(note, "= 1024"));
             tc.verifySubstring(note, "ue_grid_km larger than 1.81");
-            tc.verifySubstring(radius_note_rev1(480, 512, "ue_grid", 2), "ue_sim_radius_km = 1024");
+            tc.verifySubstring(radius_note_rev2(480, 512, "ue_grid", 2), "ue_sim_radius_km = 1024");
         end
     end
 end

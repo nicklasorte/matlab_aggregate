@@ -18,9 +18,9 @@ classdef test_turnoff_order_gain_rev1 < matlab.unittest.TestCase
             % order is 1, 2, 3. Gains of -10, -10, and 5 dBi give -95,
             % -100, and -90, so the order is 3, 1, 2
             S = struct(reliability=50, loss_db=[150 155 160], clutter_db=[0 0 0], fixed_dbm=65 + [0; 0; 0]);
-            tc.verifyEqual(mc_turnoff_order_rev1(1, S), [1; 2; 3]);
+            tc.verifyEqual(mc_turnoff_order_rev2(1, S), [1; 2; 3]);
             S.fixed_dbm = 65 + [-10; -10; 5];
-            tc.verifyEqual(mc_turnoff_order_rev1(1, S), [3; 1; 2]);
+            tc.verifyEqual(mc_turnoff_order_rev2(1, S), [3; 1; 2]);
         end
 
         function same_as_turning_off_the_strongest_left_each_time(tc)
@@ -36,7 +36,7 @@ classdef test_turnoff_order_gain_rev1 < matlab.unittest.TestCase
                 [~, near(k)] = max(mw.*left);              % with one pointing, that is the strongest one left
                 left(near(k)) = false;
             end
-            tc.verifyEqual(mc_turnoff_order_rev1(1, S), near);
+            tc.verifyEqual(mc_turnoff_order_rev2(1, S), near);
         end
     end
 end

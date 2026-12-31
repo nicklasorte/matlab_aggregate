@@ -593,7 +593,7 @@ if ~isfolder(folder)
 end
 cell_sim_data = aggregate_cell_sim_data_rev3(1, in);
 points = cell_sim_data(2:end, string(cell_sim_data(1, :)) == "base_protection_pts");
-get_terrain_tiles_rev1(1, cell2mat(points), radius);
+get_terrain_tiles_rev2(1, cell2mat(points), radius);
 end
 
 function print_union(u, percent)

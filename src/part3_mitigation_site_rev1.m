@@ -7,11 +7,11 @@ function part3_result = part3_mitigation_site_rev1(app, rev_folder, cell_sim_dat
 %   Part 2 turns off the towers on its list. Part 3 finds, inside Part 2's
 %   distance, a set of smaller changes that also protects the site: each
 %   tower is off, or gets one of the reductions, or doesn't change
-%   (aggregate_mitigation_list_rev1). It checks the aggregate of every
+%   (aggregate_mitigation_list_rev2). It checks the aggregate of every
 %   tower at its new EIRP with every set of draws, and adds list margin
 %   0.1 dB at a time until every set passes
-%   (aggregate_mitigation_check_rev1). Then it draws a zone around the
-%   towers of each tier (mitigation_zone_rev1).
+%   (aggregate_mitigation_check_rev2). Then it draws a zone around the
+%   towers of each tier (mitigation_zone_rev2).
 %
 %   A tier isn't what a tower "needs". It is one way to share the work,
 %   and it depends on the list of reductions. Far fewer towers go off than
@@ -56,7 +56,7 @@ function part3_result = part3_mitigation_site_rev1(app, rev_folder, cell_sim_dat
 %     zones           table, one row for off and for each reduction above
 %                     0: name, mitigation_db, n_towers (towers with that
 %                     reduction or more), n_tier, max_km, hull, azimuth,
-%                     and the validity columns of mitigation_zone_rev1. A
+%                     and the validity columns of mitigation_zone_rev2. A
 %                     zone holds every tower that gets that much or more,
 %                     and the antennas, so the zones are nested, inside
 %                     Part 2's distance
@@ -101,8 +101,8 @@ function part3_result = part3_mitigation_site_rev1(app, rev_folder, cell_sim_dat
 %   Errors: agg:Part3Inputs, agg:Part3, and Part 2's.
 %
 %   Library: part2_aggregate_site_rev1, mc_site_tables_rev1,
-%   mc_draw_key_rev1, aggregate_mitigation_check_rev1,
-%   mitigation_zone_rev1, aggregate_zone_kml_rev1, part0_code_sha256_rev1,
+%   mc_draw_key_rev2, aggregate_mitigation_check_rev2,
+%   mitigation_zone_rev2, aggregate_zone_kml_rev1, part0_code_sha256_rev1,
 %   part0_site_folder_rev1, save_atomic_rev1, stable_hash_rev1
 %   (matlab_single_entry). Built-ins: scircle1, geoscatter, geoplot,
 %   exportgraphics.
@@ -124,8 +124,8 @@ rev_folder = strip(rev_folder, "right", filesep);
 started = tic;
 folder = part0_site_folder_rev1(rev_folder, label);
 m = reductions_of(app, rev_folder, cell_sim_data, label);
-[code, code_files] = part0_code_sha256_rev1(fileparts(mfilename("fullpath")), ["aggregate_mitigation_check_rev1"; ...
-    "aggregate_mitigation_list_rev1"; "aggregate_zone_kml_rev1"; "mc_tier_count_rev1"; "mc_tier_power_rev1"; "mitigation_zone_rev1"; ...
+[code, code_files] = part0_code_sha256_rev1(fileparts(mfilename("fullpath")), ["aggregate_mitigation_check_rev2"; ...
+    "aggregate_mitigation_list_rev2"; "aggregate_zone_kml_rev1"; "mc_tier_count_rev2"; "mc_tier_power_rev2"; "mitigation_zone_rev2"; ...
     "must_be_lat_lon_rev1"; "must_have_columns_rev1"; "part3_mitigation_site_rev1"; "site_reductions_rev1"]);
 file = fullfile(folder, label + "_part3_result.mat");
 header = string(cell_sim_data(1, :));
@@ -199,10 +199,10 @@ elseif part2.status == "protected"
         [~, ~] = mkdir(f);                         % another server might make it first
     end
     [S, R, info] = mc_site_tables_rev1(app, rev_folder, cell_sim_data, label);
-    key = mc_draw_key_rev1(app, R.base_seed, R.draw_rev, label, 1:info.mc_draw_sets);
+    key = mc_draw_key_rev2(app, R.base_seed, R.draw_rev, label, 1:info.mc_draw_sets);
     run_options = arrayfun(@(k) {"workers", opts.workers, "num_chunks", opts.num_chunks, "folder", chunk_folder(k), "file_key", set_key(k)}, ...
         1:info.mc_draw_sets, UniformOutput=false);
-    C = aggregate_mitigation_check_rev1(app, S, key, R, part2.zone_km, m, ismember(S.id, part2.off_id), run_options, ...
+    C = aggregate_mitigation_check_rev2(app, S, key, R, part2.zone_km, m, ismember(S.id, part2.off_id), run_options, ...
         step_db=settings.step_db, max_extra_db=settings.max_extra_db);
     if ~same_level(C.part2_level_dbm, part2.zone_level_dbm)
         error("agg:Part3", "%s: Part 3's check of Part 2's list doesn't give Part 2's level. The Part 2 result isn't from these inputs: run Part 2 again with tf_recalculate.", label);
@@ -227,7 +227,7 @@ elseif part2.status == "protected"
     names = tier_names_of(m);
     z = cell(numel(m), 1);
     for t = 1:numel(m)                             % off, then each reduction above 0
-        one = mitigation_zone_rev1(app, pts, bs(red >= tiers(t), 1:2));
+        one = mitigation_zone_rev2(app, pts, bs(red >= tiers(t), 1:2));
         z{t} = table(names(t), tiers(t), one.n_towers, nnz(red == tiers(t)), one.max_km, {one.hull}, one.hull_from_azimuth, {one.azimuth}, ...
             one.hull_simple, one.hull_contains_rx, one.azimuth_simple, one.azimuth_contains_rx, VariableNames=["name", "mitigation_db", ...
             "n_towers", "n_tier", "max_km", "hull", "hull_from_azimuth", "azimuth", "hull_simple", "hull_contains_rx", "azimuth_simple", "azimuth_contains_rx"]);

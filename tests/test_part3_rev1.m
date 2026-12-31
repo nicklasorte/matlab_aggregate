@@ -68,14 +68,14 @@ classdef test_part3_rev1 < matlab.unittest.TestCase
             % M4: the level of every set, antenna, and criterion, from the
             % site tables and a plain sum over the towers at their new EIRP
             [S, R, info] = mc_site_tables_rev1(1, rev, csd, "K1");
-            key = mc_draw_key_rev1(1, R.base_seed, R.draw_rev, "K1", 1:info.mc_draw_sets);
+            key = mc_draw_key_rev2(1, R.base_seed, R.draw_rev, "K1", 1:info.mc_draw_sets);
             factor = ones(numel(S.id), 1);
             [found, row] = ismember(r.reduction.id, S.id);
             tc.assertTrue(all(found));
             factor(row) = 10.^(-r.reduction.reduction_db/10);              % 0 for off
             tc.verifySize(r.level_dbm, [size(S.dist_km, 2), numel(R.limit_dbm), info.mc_draw_sets]);
             for m = 1:info.mc_draw_sets
-                P = mc_received_power_rev1(1, S, key(m), 2, 1:R.mc_size);
+                P = mc_received_power_rev2(1, S, key(m), 2, 1:R.mc_size);
                 agg = 10*log10(reshape(sum(P.*factor, 1), R.mc_size, []));
                 for q = 1:numel(R.limit_dbm)
                     level = prctile(agg, R.percentile(q), 1);
@@ -117,7 +117,7 @@ classdef test_part3_rev1 < matlab.unittest.TestCase
             tc.verifyGreaterThanOrEqual(r.margin_used_db, 0);
             tc.verifyEqual(r.move_list_margin_db, p2.move_list_margin + r.margin_used_db);
             % M8: a stronger tower inside never has a smaller reduction
-            order = mc_turnoff_order_rev1(1, S);
+            order = mc_turnoff_order_rev2(1, S);
             red = zeros(numel(S.id), 1);
             [~, row] = ismember(r.reduction.id, S.id);
             red(row) = r.reduction.reduction_db;
@@ -218,12 +218,12 @@ classdef test_part3_rev1 < matlab.unittest.TestCase
             tc.verifyEmpty(tc.chunks(rev));
             p2 = tc.part2(rev);
             [S, R, info] = mc_site_tables_rev1(1, rev, csd, "K1");
-            key = mc_draw_key_rev1(1, R.base_seed, R.draw_rev, "K1", 1:info.mc_draw_sets);
-            L = aggregate_mitigation_list_rev1(1, S, key, R, p2.zone_km, 0, 0);
+            key = mc_draw_key_rev2(1, R.base_seed, R.draw_rev, "K1", 1:info.mc_draw_sets);
+            L = aggregate_mitigation_list_rev2(1, S, key, R, p2.zone_km, 0, 0);
             tc.verifyEqual(S.id(isinf(L.reduction_db)), p2.off_id);
             tc.verifyGreaterThan(numel(p2.off_id), 0);
             % And the check of that list gives Part 2's levels, to the last bit
-            C = aggregate_mitigation_check_rev1(1, S, key, R, p2.zone_km, 0, ismember(S.id, p2.off_id));
+            C = aggregate_mitigation_check_rev2(1, S, key, R, p2.zone_km, 0, ismember(S.id, p2.off_id));
             tc.verifyEqual(C.level_dbm, p2.zone_level_dbm);
             tc.verifyEqual(C.part2_level_dbm, p2.zone_level_dbm);
         end
@@ -238,7 +238,7 @@ classdef test_part3_rev1 < matlab.unittest.TestCase
             tc.protected_by_a_separate_sum(rev, csd, r);
             tc.verifySize(r.tier_n, [2 4]);                                % antennas by tiers: off, 30, 20, 10 dB
             S = mc_site_tables_rev1(1, rev, csd, "K1");
-            order = mc_turnoff_order_rev1(1, S);
+            order = mc_turnoff_order_rev2(1, S);
             tier = [Inf 30 20 10];
             red = zeros(numel(S.id), 1);
             for a = 1:2

@@ -154,7 +154,7 @@ classdef test_ue_run_rev1 < matlab.unittest.TestCase
             tc.fake_part1(rev, c, @(d) repmat(140, size(d)), 30);
             [S, R] = mc_site_tables_rev1(1, rev, c, "K1");
             tc.verifyEqual([R.tf_full_turnoff, R.sim_radius_km], [1 8]);
-            P = 10*log10(mc_received_power_rev1(1, S, mc_draw_key_rev1(1, 7, 7, "K1", 1), 1, 1:5));
+            P = 10*log10(mc_received_power_rev2(1, S, mc_draw_key_rev2(1, 7, 7, "K1", 1), 1, 1:5));
             tc.verifyEqual(P, repmat(-147, 194, 5), AbsTol=1e-9);
             tc.verifyEqual(P(1) - R.limit_dbm + R.in_ratio_db, -41.41, AbsTol=0.01);
             t = part2_aggregate_rev1(1, rev, 0, 0, c);

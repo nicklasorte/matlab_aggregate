@@ -39,7 +39,7 @@ classdef test_part2_draw_sets_rev1 < matlab.unittest.TestCase
             % 12 km the lists are 3, 2, and 3 long: 3 off, and set 3 needs
             % 4, so it fails. At 13 km they are 3, 2, 4: 4 off, all pass
             count = @(d) [3 2 3 + (d >= 13)];
-            z = aggregate_zone_sets_rev1(1, [10 12 11], 1, 16, @(d) (1:6).' <= count(d), @(off, d) deal(sum(off) >= [2 2 4], zeros(1, 1, 3)));
+            z = aggregate_zone_sets_rev2(1, [10 12 11], 1, 16, @(d) (1:6).' <= count(d), @(off, d) deal(sum(off) >= [2 2 4], zeros(1, 1, 3)));
             tc.verifyEqual(z.status, "protected");
             tc.verifyEqual([z.zone_km, z.moved_km], [13 1]);
             tc.verifyEqual(z.off, [true(4, 1); false(2, 1)]);
@@ -48,30 +48,30 @@ classdef test_part2_draw_sets_rev1 < matlab.unittest.TestCase
         end
         function zone_is_the_largest_when_every_set_passes_there(tc)
             % 12 km, and the longest list there: 3
-            z = aggregate_zone_sets_rev1(1, [10 12 11], 1, 16, @(d) (1:6).' <= [3 2 3], @(off, d) deal(sum(off) >= [2 2 3], zeros(1, 1, 3)));
+            z = aggregate_zone_sets_rev2(1, [10 12 11], 1, 16, @(d) (1:6).' <= [3 2 3], @(off, d) deal(sum(off) >= [2 2 3], zeros(1, 1, 3)));
             tc.verifyEqual([z.zone_km, z.moved_km, sum(z.off)], [12 0 3]);
         end
         function one_set_not_protected_means_the_site_is_not(tc)
-            z = aggregate_zone_sets_rev1(1, [10 NaN 11], 1, 16, @(d) error("not called"), @(off, d) error("not called"));
+            z = aggregate_zone_sets_rev2(1, [10 NaN 11], 1, 16, @(d) error("not called"), @(off, d) error("not called"));
             tc.verifyEqual({z.status, z.zone_km}, {"not_protected", NaN});
             tc.verifyEmpty(z.tried_km);
         end
         function no_set_needs_a_zone(tc)
-            z = aggregate_zone_sets_rev1(1, [0 0], 1, 16, @(d) false(3, 2), @(off, d) deal([true true], zeros(1, 1, 2)));
+            z = aggregate_zone_sets_rev2(1, [0 0], 1, 16, @(d) false(3, 2), @(off, d) deal([true true], zeros(1, 1, 2)));
             tc.verifyEqual({z.status, z.zone_km, any(z.off)}, {"no_zone_needed", 0, false});
         end
         function moving_out_stops_at_the_longest_distance(tc)
             % Steps of 4 from 7 km, longest 12: 7, 11, then 12 and not 15
-            z = aggregate_zone_sets_rev1(1, [7 3], 4, 12, @(d) true(2, 2), @(off, d) deal([true, d == 12], zeros(1, 1, 2)));
+            z = aggregate_zone_sets_rev2(1, [7 3], 4, 12, @(d) true(2, 2), @(off, d) deal([true, d == 12], zeros(1, 1, 2)));
             tc.verifyEqual(z.tried_km, [7; 11; 12]);
             tc.verifyEqual([z.zone_km, z.moved_km], [12 5]);
-            z = aggregate_zone_sets_rev1(1, [7 3], 4, 12, @(d) true(2, 2), @(off, d) deal([true, false], zeros(1, 1, 2)));
+            z = aggregate_zone_sets_rev2(1, [7 3], 4, 12, @(d) true(2, 2), @(off, d) deal([true, false], zeros(1, 1, 2)));
             tc.verifyEqual({z.status, z.zone_km}, {"not_protected", NaN});     % it ends, whatever the check says
         end
         function lists_of_several_antennas_are_joined(tc)
             % Set 1's antennas ask for towers 1 and 2, set 2's for 1 and 4:
             % the site's list is 1, 2, and 4
-            z = aggregate_zone_sets_rev1(1, [5 5], 1, 16, @(d) [1 1; 1 0; 0 0; 0 1] == 1, @(off, d) deal([true true], zeros(2, 1, 2)));
+            z = aggregate_zone_sets_rev2(1, [5 5], 1, 16, @(d) [1 1; 1 0; 0 0; 0 1] == 1, @(off, d) deal([true true], zeros(2, 1, 2)));
             tc.verifyEqual(z.off, [true; true; false; true]);
         end
 
@@ -80,32 +80,32 @@ classdef test_part2_draw_sets_rev1 < matlab.unittest.TestCase
             % SHA-256 of the text for 7, 3, K1, worked out in Python from
             % the layout in stable_hash_rev1: seed 2049122854, stream
             % 65779125296. Set 2 adds the number 2: 1484756218, 6339839248
-            k = mc_draw_key_rev1(1, 7, 3, "K1");
+            k = mc_draw_key_rev2(1, 7, 3, "K1");
             tc.verifyEqual([k.seed, k.stream_base], [2049122854, 65779125296]);
             tc.verifyEqual(k.text, "agg-draws-1|7|3|K1");
-            k = mc_draw_key_rev1(1, 7, 3, ["K1", "K2"], 1:5);
+            k = mc_draw_key_rev2(1, 7, 3, ["K1", "K2"], 1:5);
             tc.verifySize(k, [5 2]);
             tc.verifyEqual([k(:, 1).draw_set], 1:5);
             tc.verifyEqual([k(1, 1).seed, k(2, 1).seed, k(2, 1).stream_base], [2049122854, 1484756218, 6339839248]);
             tc.verifyEqual(height(unique([[k.seed].', [k.stream_base].'], "rows")), 10);
             tc.verifyEqual(numel(unique([k.text])), 10);
-            tc.verifyError(@() mc_draw_key_rev1(1, 7, 3, "K1", [1 2 2]), "agg:DrawKey");
-            tc.verifyError(@() mc_draw_key_rev1(1, 7, 3, "K1", 0), "agg:DrawKey");
+            tc.verifyError(@() mc_draw_key_rev2(1, 7, 3, "K1", [1 2 2]), "agg:DrawKey");
+            tc.verifyError(@() mc_draw_key_rev2(1, 7, 3, "K1", 0), "agg:DrawKey");
         end
 
         % ---- The search with distances asked for early
         function early_distances_change_nothing_but_the_calls(tc)
             for edge = [3 17 40]
-                a = aggregate_zone_search_rev1(1, @(d) d(:) >= edge, 64, 1, 4);
-                b = aggregate_zone_search_rev1(1, @(d) d(:) >= edge, 64, 1, 4, [16; 17; 18; 24; 20; 0; 64]);
+                a = aggregate_zone_search_rev2(1, @(d) d(:) >= edge, 64, 1, 4);
+                b = aggregate_zone_search_rev2(1, @(d) d(:) >= edge, 64, 1, 4, [16; 17; 18; 24; 20; 0; 64]);
                 tc.verifyEqual(rmfield(b, "rounds"), rmfield(a, "rounds"));
                 tc.verifyLessThanOrEqual(b.rounds, a.rounds);
             end
-            b = aggregate_zone_search_rev1(1, @(d) d(:) >= 17, 64, 1, 4, a_path(17));
+            b = aggregate_zone_search_rev2(1, @(d) d(:) >= 17, 64, 1, 4, a_path(17));
             tc.verifyEqual(b.rounds, 1);
 
             function d = a_path(e)
-                d = aggregate_zone_search_rev1(1, @(x) x(:) >= e, 64, 1).visited_km;
+                d = aggregate_zone_search_rev2(1, @(x) x(:) >= e, 64, 1).visited_km;
             end
         end
 
@@ -127,10 +127,10 @@ classdef test_part2_draw_sets_rev1 < matlab.unittest.TestCase
             n_off = zeros(5, 1);
             over = zeros(5, 1);
             for m = 1:5
-                key = mc_draw_key_rev1(1, 7, 116, "K1", m);
-                agg = 10*log10(sum(mc_received_power_rev1(1, S, key, 2, 1:100).*on, 1));
+                key = mc_draw_key_rev2(1, 7, 116, "K1", m);
+                agg = 10*log10(sum(mc_received_power_rev2(1, S, key, 2, 1:100).*on, 1));
                 over(m) = prctile(agg, 95) - R.limit_dbm;
-                n_off(m) = aggregate_turnoff_list_rev1(1, S, key, R, r.zone_km).n_off;
+                n_off(m) = aggregate_turnoff_list_rev2(1, S, key, R, r.zone_km).n_off;
             end
             tc.assertGreaterThan(max(n_off), n_off(q.zone_km == max(q.zone_km)));      % the case tells the two rules apart
             tc.verifyLessThanOrEqual(over, 0);
@@ -221,7 +221,7 @@ classdef test_part2_draw_sets_rev1 < matlab.unittest.TestCase
             [S, R] = mc_site_tables_rev1(1, rev, csd, "K1");
             off = false(numel(S.id), 1);
             for m = 1:3
-                off = off | aggregate_turnoff_list_rev1(1, S, mc_draw_key_rev1(1, 7, 3, "K1", m), R, r.zone_km).off;
+                off = off | aggregate_turnoff_list_rev2(1, S, mc_draw_key_rev2(1, 7, 3, "K1", m), R, r.zone_km).off;
             end
             tc.verifyEqual(r.off_id, S.id(off));                            % the union of every set's and antenna's list
         end

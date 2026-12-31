@@ -50,7 +50,7 @@ classdef test_redteam_part2_gaps_rev1 < matlab.unittest.TestCase
             % antenna 2; each is 9 km from the other antenna. At 5 km each
             % antenna needs its own loud tower off: 20 dBm is over 4 dBm
             S = mc_test_site_rev1([20 -50; -50 20], [1 9; 9 1]);
-            T = aggregate_turnoff_list_rev1(1, S, tc.Key, tc.R, 5);
+            T = aggregate_turnoff_list_rev2(1, S, tc.Key, tc.R, 5);
             tc.verifyEqual(T.off, [true; true]);
         end
         function order_is_by_the_median(tc)
@@ -58,7 +58,7 @@ classdef test_redteam_part2_gaps_rev1 < matlab.unittest.TestCase
             % 50%, +1 dBm at 90%. By median, tower 1 goes first
             S = mc_test_site_rev1([0; 0], [1; 1]);
             S.loss_db(:, 2) = [3; 2; 1; -1; -2];
-            tc.verifyEqual(mc_turnoff_order_rev1(1, S), [1; 2]);
+            tc.verifyEqual(mc_turnoff_order_rev2(1, S), [1; 2]);
         end
         function in_db_is_the_level_as_I_over_N(tc)
             % M08. The limit is N + I/N, and I/N is -6 dB. A level x dB

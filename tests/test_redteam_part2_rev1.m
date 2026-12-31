@@ -62,7 +62,7 @@ classdef test_redteam_part2_rev1 < matlab.unittest.TestCase
             tc.verifySubstring(strjoin(r.notes), "above the zone");
         end
         function tower_id_over_the_draw_limit_stops_at_the_read(tc)
-            % mc_draw_uniform_rev1 takes IDs 1 to 1,000,000. An ID outside
+            % mc_draw_uniform_rev2 takes IDs 1 to 1,000,000. An ID outside
             % that has to stop before Part 1 spends hours on path loss
             for id = [1000001 0 12.5]
                 f = fullfile(tc.Tmp, "towers.xlsx");
@@ -87,9 +87,9 @@ classdef test_redteam_part2_rev1 < matlab.unittest.TestCase
             key = struct(site_label="K1", seed=12345, stream_base=16);
             S = mc_test_site_rev1(0, 1);
             S.loss_db = [100; 110; 150; 190; 199];
-            p = sort(10*log10(mc_received_power_rev1(1, S, key, 1, 1:100)), "descend");
+            p = sort(10*log10(mc_received_power_rev2(1, S, key, 1, 1:100)), "descend");
             R = struct(mc_size=100, percentile=95, limit_dbm=(p(5) + p(6))/2, margin=0, move_list_margin=0, tf_full_turnoff=0);
-            T = aggregate_turnoff_list_rev1(1, S, key, R, 1);
+            T = aggregate_turnoff_list_rev2(1, S, key, R, 1);
             tc.verifyEqual(sum(T.need), 5);
             tc.verifyEqual(T.k, 1);
         end

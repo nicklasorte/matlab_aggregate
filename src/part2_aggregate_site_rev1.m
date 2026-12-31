@@ -1,12 +1,12 @@
 function [part2_result, chunk_folder] = part2_aggregate_site_rev1(app, rev_folder, cell_sim_data, label, opts)
 %PART2_AGGREGATE_SITE_REV1 Turnoff list, aggregate check, and zone distance for one site.
 %   part2_result = PART2_AGGREGATE_SITE_REV1(app, rev_folder, cell_sim_data,
-%       label) searches for the zone distance (aggregate_zone_search_rev1)
+%       label) searches for the zone distance (aggregate_zone_search_rev2)
 %   once with each of the row's mc_draw_sets sets of draws. At each distance
-%   it builds the turnoff list (aggregate_turnoff_list_rev1), then checks the
-%   aggregate of every tower still on (aggregate_check_rev1). The site's zone
+%   it builds the turnoff list (aggregate_turnoff_list_rev2), then checks the
+%   aggregate of every tower still on (aggregate_check_rev2). The site's zone
 %   is the largest of the sets' zones, and its list is the longest that any
-%   set asks for there, so every set passes (aggregate_zone_sets_rev1).
+%   set asks for there, so every set passes (aggregate_zone_sets_rev2).
 %
 %   What the range covers. Path loss is drawn independently for each tower,
 %   clutter too, and the two independently of each other. So the range of the
@@ -34,7 +34,7 @@ function [part2_result, chunk_folder] = part2_aggregate_site_rev1(app, rev_folde
 %     fails_above_km   every computed distance past zone_km where a set
 %                  fails with its own list
 %     notes        what a reader has to know, in words, such as a zone too
-%                  close to the search radius (radius_note_rev1). Empty as
+%                  close to the search radius (radius_note_rev2). Empty as
 %                  a rule
 %     off_id       IDs of the towers off at the zone distance
 %     turnoff_list_bs   their rows of sim_array_list_bs, in that list's order
@@ -89,7 +89,7 @@ function [part2_result, chunk_folder] = part2_aggregate_site_rev1(app, rev_folde
 %
 %   Errors: agg:Part2Inputs, agg:Part2Chunks, agg:Part2.
 %
-%   Library: mc_site_tables_rev1, mc_draw_key_rev1, part0_code_sha256_rev1,
+%   Library: mc_site_tables_rev1, mc_draw_key_rev2, part0_code_sha256_rev1,
 %   part0_site_folder_rev1, save_atomic_rev1, stable_hash_rev1
 %   (matlab_single_entry).
 %
@@ -112,13 +112,13 @@ started = tic;
 folder = part0_site_folder_rev1(rev_folder, label);
 [S, R, info] = mc_site_tables_rev1(app, rev_folder, cell_sim_data, label);
 num_sets = info.mc_draw_sets;
-key = mc_draw_key_rev1(app, R.base_seed, R.draw_rev, label, 1:num_sets);
-[code, code_files] = part0_code_sha256_rev1(fileparts(mfilename("fullpath")), ["mc_draw_key_rev1"; "mc_draw_uniform_rev1"; ...
-    "mc_chunk_ranges_rev1"; "mc_site_tables_rev1"; "mc_received_power_rev1"; "mc_turnoff_order_rev1"; "mc_turnoff_count_rev1"; ...
-    "mc_aggregate_power_rev1"; "mc_run_step_rev1"; "aggregate_turnoff_list_rev1"; "aggregate_check_rev1"; ...
-    "aggregate_zone_search_rev1"; "aggregate_zone_sets_rev1"; "part2_aggregate_site_rev1"; "radius_note_rev1"; ...
+key = mc_draw_key_rev2(app, R.base_seed, R.draw_rev, label, 1:num_sets);
+[code, code_files] = part0_code_sha256_rev1(fileparts(mfilename("fullpath")), ["mc_draw_key_rev2"; "mc_draw_uniform_rev2"; ...
+    "mc_chunk_ranges_rev1"; "mc_site_tables_rev1"; "mc_received_power_rev2"; "mc_turnoff_order_rev2"; "mc_turnoff_count_rev2"; ...
+    "mc_aggregate_power_rev2"; "mc_run_step_rev2"; "aggregate_turnoff_list_rev2"; "aggregate_check_rev2"; ...
+    "aggregate_zone_search_rev2"; "aggregate_zone_sets_rev2"; "part2_aggregate_site_rev1"; "radius_note_rev2"; ...
     "part0_code_sha256_rev1"; "part0_site_folder_rev1"; "drop_mitigation_column_rev1"; "save_atomic_rev1"; ...
-    "must_be_cell_sim_data_rev1"; "must_have_fields_rev1"; "must_match_rows_rev1"]);
+    "must_be_cell_sim_data_rev1"; "must_be_draw_key_rev1"; "must_be_run_values_rev1"; "must_be_site_tables_rev1"]);
 inputs = stable_hash_rev1({S, R, char(code)});
 % CACHE: the chunk folder and the result carry this hash of the draws, every table and run value, and the
 % code. Any change makes a new one, and tf_recalc deletes the current one
@@ -154,14 +154,14 @@ for m = num_sets:-1:1                          % preallocates
     z(m) = struct(zone_km=NaN, status="", visited_km=[], rounds=0);
 end
 for m = 1:num_sets
-    z(m) = aggregate_zone_search_rev1(app, @(d) computed(m, d), R.sim_radius_km, R.step_km, opts.look_ahead, early);
+    z(m) = aggregate_zone_search_rev2(app, @(d) computed(m, d), R.sim_radius_km, R.step_km, opts.look_ahead, early);
     if m == 1 && z(1).zone_km > 0
         early = likely_distances(app, z(1).zone_km, R.sim_radius_km, R.step_km);     % most sets then need one pass
     end
 end
 
 % ---- One zone and one list that every set passes with
-site = aggregate_zone_sets_rev1(app, [z.zone_km], R.step_km, top, @lists_at, @check_list);
+site = aggregate_zone_sets_rev2(app, [z.zone_km], R.step_km, top, @lists_at, @check_list);
 
 sets = repmat(struct(draw_set=0, status="", zone_km=NaN, distance_km=[], in_search=[], visited_km=[], n_off=[], ...
     level_dbm=[], in_db=[], pass=[], curve=[]), 1, num_sets);
@@ -249,13 +249,13 @@ end
     function x = evaluate(m, d)
         % Set m's turnoff list and aggregate check at distances d (km). Keeps nothing
         common = run_options(m);
-        T = aggregate_turnoff_list_rev1(app, S, key(m), R, d, common{:});
-        C = aggregate_check_rev1(app, S, key(m), R, T.off, common{:});
+        T = aggregate_turnoff_list_rev2(app, S, key(m), R, d, common{:});
+        C = aggregate_check_rev2(app, S, key(m), R, T.off, common{:});
         x = struct(distance_km=T.distance_km, off=T.off, level_dbm=C.level_dbm, pass=C.pass);
     end
 
     function c = run_options(m)
-        % The options of mc_run_step_rev1 for set m
+        % The options of mc_run_step_rev2 for set m
         c = {"workers", opts.workers, "num_chunks", opts.num_chunks, "folder", chunk_folder(m), "file_key", set_key(m)};
     end
 
@@ -279,7 +279,7 @@ end
             C = struct(level_dbm=done(q).level_dbm(at, :, :), pass=done(q).pass(at));
             if ~isequal(off, done(q).off(:, at))
                 common = run_options(q);
-                C = aggregate_check_rev1(app, S, key(q), R, off, common{:});
+                C = aggregate_check_rev2(app, S, key(q), R, off, common{:});
             end
             pass(q) = C.pass;
             level(:, :, q) = reshape(C.level_dbm, p, num_q);
@@ -311,12 +311,12 @@ function d = likely_distances(app, zone_km, sim_radius_km, step_km)
 % Every distance a search visits when its zone is within 4 steps of zone_km
 edge = zone_km + (-4:4)*step_km;
 edge = edge(edge > 0 & edge <= sim_radius_km);
-d = arrayfun(@(e) aggregate_zone_search_rev1(app, @(x) x(:) >= e, sim_radius_km, step_km).visited_km, edge, UniformOutput=false);
+d = arrayfun(@(e) aggregate_zone_search_rev2(app, @(x) x(:) >= e, sim_radius_km, step_km).visited_km, edge, UniformOutput=false);
 d = unique(vertcat(d{:}));
 end
 
 function t = radius_note(cell_sim_data, label, zone_km, radius_km)
-% radius_note_rev1 with the site's own source and spacing. A folder from
+% radius_note_rev2 with the site's own source and spacing. A folder from
 % before the handset grid has no such columns: it holds towers
 header = string(cell_sim_data(1, :));
 k = [false; string(cell_sim_data(2:end, 1)) == label];
@@ -328,7 +328,7 @@ end
 if startsWith(source, "ue_") && any(header == "ue_grid_km")
     spacing = double(cell_sim_data{k, header == "ue_grid_km"});
 end
-t = radius_note_rev1(zone_km, radius_km, source, spacing);
+t = radius_note_rev2(zone_km, radius_km, source, spacing);
 end
 
 function t = notes_of(z, site, fails_above, top)

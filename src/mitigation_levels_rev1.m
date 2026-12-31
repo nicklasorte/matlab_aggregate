@@ -36,7 +36,7 @@ function out = mitigation_levels_rev1(app, rev_folder, cell_sim_data, levels_db,
 %   Errors: agg:Levels (levels without 0, or twice the same), and Part 3's.
 %
 %   Library: part2_aggregate_site_rev1, part3_mitigation_site_rev1,
-%   mitigation_zone_rev1, part4_population_rev1.
+%   mitigation_zone_rev2, part4_population_rev1.
 %
 %   DRAFT//PRE-DECISIONAL.
 
@@ -73,7 +73,7 @@ for k = 1:numel(label)
         continue
     end
     pts = double(cell_sim_data{k + 1, header == "base_protection_pts"});
-    z = mitigation_zone_rev1(app, pts, part2.turnoff_list_bs(:, 1:2));
+    z = mitigation_zone_rev2(app, pts, part2.turnoff_list_bs(:, 1:2));
     rows(end + 1, :) = {label(k), 0, z.n_towers, 0, z.max_km, z.hull, "", true}; %#ok<AGROW>
     for m = levels(2:end)
         cell_sim_data{k + 1, col} = [0 m];

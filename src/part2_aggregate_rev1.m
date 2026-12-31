@@ -32,7 +32,7 @@ function t = part2_aggregate_rev1(app, rev_folder, parallel_flag, workers, cell_
 %   Errors: agg:DrawKey (two sites with the same draws, before any work),
 %   agg:ThreadPool (also before any work), agg:Part2Failed.
 %
-%   Library: part2_aggregate_site_rev1, mc_draw_key_rev1, save_atomic_rev1;
+%   Library: part2_aggregate_site_rev1, mc_draw_key_rev2, save_atomic_rev1;
 %   process_rand_stream_rev1 and p2p_worker_count_rev1 (matlab_single_entry).
 %
 %   DRAFT//PRE-DECISIONAL.
@@ -55,7 +55,7 @@ header = string(cell_sim_data(1, :));
 draw_rev = [cell_sim_data{2, header == "draw_rev"}, str2double(extractAfter(leaf, "Rev"))];
 draw_rev = draw_rev(find(~isnan(draw_rev), 1));
 num_sets = max([1, cell_sim_data{2:end, header == "mc_draw_sets"}]);
-mc_draw_key_rev1(app, cell_sim_data{2, header == "base_seed"}, draw_rev, label.', 1:num_sets);   % stops when two sites or sets would share draws
+mc_draw_key_rev2(app, cell_sim_data{2, header == "base_seed"}, draw_rev, label.', 1:num_sets);   % stops when two sites or sets would share draws
 if parallel_flag == 1 && workers > 0
     pool = open_pool(workers);
     workers = min(workers, pool.NumWorkers);

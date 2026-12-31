@@ -26,7 +26,7 @@ function t = aggregate_zone_table_rev1(app, rev_folder, cell_sim_data, opts)
 %                     the antennas' circles when there are several. Each
 %                     circle is on the WGS84 ellipsoid, as Part 0 measures
 %                     distance. Then the hull and the azimuth zone of the
-%                     towers on the turnoff list (mitigation_zone_rev1), and
+%                     towers on the turnoff list (mitigation_zone_rev2), and
 %                     Part 3's zones
 %     no_zone_needed  the same Part 2 rows, with no polygon: 0 people
 %     not_protected   no zone exists. One row, "not_protected": the whole
@@ -50,7 +50,7 @@ function t = aggregate_zone_table_rev1(app, rev_folder, cell_sim_data, opts)
 %   Errors: agg:Part4 (a receiver that site_id doesn't list, a protected
 %   site with no distance, or a status that isn't known).
 %
-%   Library: mitigation_zone_rev1. Built-ins: scircle1 with wgs84Ellipsoid,
+%   Library: mitigation_zone_rev2. Built-ins: scircle1 with wgs84Ellipsoid,
 %   convhull.
 %
 %   DRAFT//PRE-DECISIONAL.
@@ -110,7 +110,7 @@ for k = 1:numel(label)
             [p3, note] = part3_of(folder, label(k), r, site_reductions_rev1(app, rev_folder, cell_sim_data, label(k)));
             rows(end + 1, :) = add("part2", "part2_distance", NaN, "circle", "protected", true, r.zone_km, NaN, circle(pts, r.zone_km), note); %#ok<AGROW>
             % OUTPUT: the outline of the towers that turn off, with the antennas inside. It isn't the zone distance
-            z = mitigation_zone_rev1(app, pts, r.turnoff_list_bs(:, 1:2));
+            z = mitigation_zone_rev2(app, pts, r.turnoff_list_bs(:, 1:2));
             rows(end + 1, :) = add("part2", "part2_turnoff", NaN, "hull", "protected", true, z.max_km, z.n_towers, z.hull, ""); %#ok<AGROW>
             rows(end + 1, :) = add("part2", "part2_turnoff", NaN, "azimuth", "protected", true, z.max_km, z.n_towers, z.azimuth, ""); %#ok<AGROW>
             for j = 1:height(p3)

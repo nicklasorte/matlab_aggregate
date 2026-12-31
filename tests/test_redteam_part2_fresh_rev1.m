@@ -79,8 +79,8 @@ classdef test_redteam_part2_fresh_rev1 < matlab.unittest.TestCase
             % 1 mW exactly, and the list limit is 0 dBm, 1 mW. "At or under"
             % passes: 0 to turn off. Two towers are 2 mW: 1 to turn off
             S = mc_test_site_rev1([0; 0], [1; 2]);
-            order = mc_turnoff_order_rev1(1, S);
-            tc.verifyEqual(mc_turnoff_count_rev1(1, [1; 1], S, order, [1; 2], 0), [0 1]);
+            order = mc_turnoff_order_rev2(1, S);
+            tc.verifyEqual(mc_turnoff_count_rev2(1, [1; 1], S, order, [1; 2], 0), [0 1]);
         end
         function full_curve_failures_are_reported(tc)
             % Planted error N19. The towers of larger_distance_that_fails_is_reported
@@ -135,7 +135,7 @@ classdef test_redteam_part2_fresh_rev1 < matlab.unittest.TestCase
             tc.applyFixture(matlab.unittest.fixtures.PathFixture(copy));
             tc.assertEqual(string(fileparts(which("part2_aggregate_site_rev1"))), copy);
             a = part2_aggregate_site_rev1(1, rev, csd, "K1", save_result=false);
-            writelines("% edited", fullfile(copy, "mc_received_power_rev1.m"), WriteMode="append");
+            writelines("% edited", fullfile(copy, "mc_received_power_rev2.m"), WriteMode="append");
             [b, folder] = part2_aggregate_site_rev1(1, rev, csd, "K1", save_result=false);
             tc.verifyNotEqual(b.record.set_key, a.record.set_key);
             tc.verifyNotEqual(b.record.key, a.record.key);

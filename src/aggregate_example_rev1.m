@@ -33,8 +33,8 @@ function out = aggregate_example_rev1(app, rev_folder, cell_sim_data, label, opt
 %   Errors: agg:Example (no protected Part 2 result, or draws that don't
 %   give the saved result).
 %
-%   Library: mc_site_tables_rev1, mc_draw_key_rev1,
-%   aggregate_turnoff_list_rev1, aggregate_check_rev1. Built-ins: scircle1,
+%   Library: mc_site_tables_rev1, mc_draw_key_rev2,
+%   aggregate_turnoff_list_rev2, aggregate_check_rev2. Built-ins: scircle1,
 %   geoplot, geobasemap, ecdf, exportgraphics, writetable.
 %
 %   DRAFT//PRE-DECISIONAL.
@@ -68,14 +68,14 @@ t = table(s.distance_km(tried), s.n_off(tried), in_db(tried), s.pass(tried), s.d
 
 % ---- The same draws again, at the plotted distances
 [S, R, info] = mc_site_tables_rev1(app, rev_folder, cell_sim_data, label);
-key = mc_draw_key_rev1(app, R.base_seed, R.draw_rev, label, m);
+key = mc_draw_key_rev2(app, R.base_seed, R.draw_rev, label, m);
 top = max(t.distance_km);
 middle = t.distance_km(find(t.distance_km <= top/2, 1, "last"));
 km = unique([top; 0; middle; s.zone_km], "stable");
-T = aggregate_turnoff_list_rev1(app, S, key, R, km, workers=opts.workers);
+T = aggregate_turnoff_list_rev2(app, S, key, R, km, workers=opts.workers);
 [~, at] = ismember(km, T.distance_km);
 off = T.off(:, at);
-C = aggregate_check_rev1(app, S, key, R, off, workers=opts.workers);
+C = aggregate_check_rev2(app, S, key, R, off, workers=opts.workers);
 [~, k] = ismember(km, s.distance_km);
 if ~isequal(sum(off, 1).', s.n_off(k)) || any(abs(C.level_dbm(:) - reshape(s.level_dbm(k, :, :), [], 1)) > 1e-9)
     error("agg:Example", "%s: the draws don't give the saved Part 2 result. The inputs or the code changed: run Part 2 again.", label);

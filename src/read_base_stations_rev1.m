@@ -46,7 +46,7 @@ stop_on(~all(isfinite(v), 2), "a blank or a cell that isn't a number");
 t = array2table(v, VariableNames=["latitude", "longitude", "height_m", "azimuth_deg", "id"]);
 stop_on(abs(t.latitude) > 90 | abs(t.longitude) > 180, "a latitude or longitude out of range");
 stop_on(t.azimuth_deg < 0 | t.azimuth_deg > 360, "an azimuth outside 0 to 360");
-stop_on(t.id < 1 | t.id > 1e6 | t.id ~= round(t.id), "an ID that isn't a whole number from 1 to 1,000,000");    % mc_draw_uniform_rev1 draws by ID
+stop_on(t.id < 1 | t.id > 1e6 | t.id ~= round(t.id), "an ID that isn't a whole number from 1 to 1,000,000");    % mc_draw_uniform_rev2 draws by ID
 [~, first] = unique(t.id);
 again = true(height(t), 1);
 again(first) = false;

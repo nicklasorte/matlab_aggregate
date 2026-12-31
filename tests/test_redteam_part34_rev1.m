@@ -162,7 +162,7 @@ classdef test_redteam_part34_rev1 < matlab.unittest.TestCase
         function farthest_tower_is_from_its_nearest_antenna(tc)
             % RT-216. Antennas at 98.5 W and 97.5 W, and three towers 0.1
             % degree or less from the second one: 11.1 km at most, not 87
-            z = mitigation_zone_rev1(1, [38.5 -98.5 10; 38.5 -97.5 10], [38.6 -97.5; 38.5 -97.45; 38.45 -97.5]);
+            z = mitigation_zone_rev2(1, [38.5 -98.5 10; 38.5 -97.5 10], [38.6 -97.5; 38.5 -97.45; 38.45 -97.5]);
             tc.verifyEqual(z.max_km, distance(38.5, -97.5, 38.6, -97.5, wgs84Ellipsoid("km")), AbsTol=1e-9);
         end
 

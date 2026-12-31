@@ -24,7 +24,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             for f = p
                 tc.applyFixture(matlab.unittest.fixtures.PathFixture(f));
             end
-            tc.Key = mc_draw_key_rev1(1, 7, 3, "K1", 1:2);
+            tc.Key = mc_draw_key_rev2(1, 7, 3, "K1", 1:2);
         end
     end
     methods (TestMethodSetup)
@@ -52,7 +52,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             % under the 95th percentile of the aggregate with every tower on
             S = mc_test_site_rev1(n, p, seed);
             R = struct(mc_size=200, percentile=95, limit_dbm=0, margin=0, move_list_margin=1, tf_full_turnoff=0);
-            C = aggregate_check_rev1(1, S, tc.Key(1), R, false(n, 1));
+            C = aggregate_check_rev2(1, S, tc.Key(1), R, false(n, 1));
             R.limit_dbm = max(C.level_dbm, [], "all") - down_db;
         end
     end
@@ -66,21 +66,21 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             S = tc.four();
             P = repmat(10.^(S.fixed_dbm/10), 1, 3);                        % 3 iterations, all alike
             state = struct(tier_n=zeros(1, 1, 0), tier_factor=zeros(1, 0), a=0, b=0.1);
-            need = mc_tier_count_rev1(1, P, S, (1:4).', 50, 10*log10(5), state);
+            need = mc_tier_count_rev2(1, P, S, (1:4).', 50, 10*log10(5), state);
             tc.verifyEqual(need, [1; 1; 1]);
             % 10 dB tier, limit 15 mW, nothing off. With the k weakest at
             % 0 dB and the others at 10 dB:
             %   total(k) = 0.1*111.1 + 0.9*[0.1 1.1 11.1 111.1] = 11.2, 12.1, 21.1, 111.1
             % Two are over 15, so the 2 strongest need 10 dB
             state = struct(tier_n=zeros(1, 1, 1), tier_factor=0, a=0.1, b=1);
-            need = mc_tier_count_rev1(1, P, S, (1:4).', 50, 10*log10(15), state);
+            need = mc_tier_count_rev2(1, P, S, (1:4).', 50, 10*log10(15), state);
             tc.verifyEqual(need, [2; 2; 2]);
             % The same tier when the strongest tower is already off: the
             % other three give 0.1, 1.1, 11.1, so
             %   total(k) = 0.1*11.1 + 0.9*[0.1 1.1 11.1] = 1.2, 2.1, 11.1
             % Limit 2 mW: two are over. Limit 15 mW: none
             state.tier_n(1, 1, 1) = 1;
-            need = mc_tier_count_rev1(1, P, S, (1:4).', 50, 10*log10([2 15]), state);
+            need = mc_tier_count_rev2(1, P, S, (1:4).', 50, 10*log10([2 15]), state);
             tc.verifyEqual(squeeze(need(1, 1, 1, :)).', [2 0]);
             % A tower already at 10 dB still adds power. Off: none. At
             % 10 dB: the strongest (10 mW of its 100). 0 dB tier (a = 0.1 is
@@ -89,7 +89,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             % Limit 12 mW: two are over. Counting the 10 dB tower as off
             % would give 1.2, 2.1, 11.1: none
             state = struct(tier_n=cat(3, 0, 1), tier_factor=[0 0.1], a=0.1, b=1);
-            need = mc_tier_count_rev1(1, P, S, (1:4).', 50, 10*log10(12), state);
+            need = mc_tier_count_rev2(1, P, S, (1:4).', 50, 10*log10(12), state);
             tc.verifyEqual(need(1), 2);
         end
 
@@ -97,11 +97,11 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             % A fifth tower of 1000 mW, 60 km away, outside the 50 km zone
             S = tc.four(1000, 60);
             P = 10.^(S.fixed_dbm/10);
-            order = mc_turnoff_order_rev1(1, S);
+            order = mc_turnoff_order_rev2(1, S);
             tc.verifyEqual(order.', [5 1 2 3 4]);
             state = struct(tier_n=zeros(1, 1, 0), tier_factor=zeros(1, 0), a=0, b=0.1);
-            tc.verifyEqual(mc_tier_count_rev1(1, P, S, order, 50, 10*log10(5), state), 1);
-            tc.verifyEqual(mc_tier_count_rev1(1, P, S, order, 70, 10*log10(5), state), 2);    % inside too: 0.01, 0.11, 1.11, 11.11, 111.11
+            tc.verifyEqual(mc_tier_count_rev2(1, P, S, order, 50, 10*log10(5), state), 1);
+            tc.verifyEqual(mc_tier_count_rev2(1, P, S, order, 70, 10*log10(5), state), 2);    % inside too: 0.01, 0.11, 1.11, 11.11, 111.11
         end
 
         function count_equals_trying_every_number(tc)
@@ -133,7 +133,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
                 end
                 limit = 10*log10(sum(P(:, 1, 1))*rand(s, g, 2));
                 state = struct(tier_n=tier_n, tier_factor=factor, a=a_factor, b=b);
-                need = mc_tier_count_rev1(1, P, S, order, zone, limit, state);
+                need = mc_tier_count_rev2(1, P, S, order, zone, limit, state);
                 tc.verifySize(need, [j g p 2]);
                 tc.verifyEqual(need, every_k(P, S, order, zone, limit, state), "trial " + trial);
             end
@@ -143,7 +143,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             % Factors 0 (off), 0.1 (10 dB), 1, 1: 1 + 1 + 0.1 = 2.1 mW
             S = tc.four();
             P = repmat(10.^(S.fixed_dbm/10), 1, 2);
-            agg = mc_tier_power_rev1(1, P, S, [[0; 0.1; 1; 1], zeros(4, 1), ones(4, 1)]);
+            agg = mc_tier_power_rev2(1, P, S, [[0; 0.1; 1; 1], zeros(4, 1), ones(4, 1)]);
             tc.verifySize(agg, [2 3]);
             tc.verifyEqual(agg(1, :), [10*log10(2.1), -Inf, 10*log10(111.1)], AbsTol=1e-12);
         end
@@ -152,9 +152,9 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             % With factors of 0 and 1 only, the level is Part 2's, to the
             % last bit: so reductions of 0 give Part 2's own check
             S = mc_test_site_rev1(40, 2, 4);
-            P = mc_received_power_rev1(1, S, tc.Key(1), 2, 1:30);
+            P = mc_received_power_rev2(1, S, tc.Key(1), 2, 1:30);
             off = mod(S.id, 3) == 0;
-            tc.verifyEqual(mc_tier_power_rev1(1, P, S, double(~off)), mc_aggregate_power_rev1(1, P, S, off));
+            tc.verifyEqual(mc_tier_power_rev2(1, P, S, double(~off)), mc_aggregate_power_rev2(1, P, S, off));
         end
 
         % ---- Tiers (M1, M2, M7, M8, M14)
@@ -165,20 +165,20 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             % towers are left, total(k) = 0.1*1.1 + 0.9*[0.1 1.1] = 0.2, 1.1:
             % none over 5. So: off, off, no change, no change
             S = tc.four();
-            L = aggregate_mitigation_list_rev1(1, S, tc.Key(1), tc.settings(5), 50, [0 10], 0);
+            L = aggregate_mitigation_list_rev2(1, S, tc.Key(1), tc.settings(5), 50, [0 10], 0);
             tc.verifyEqual(L.reduction_db.', [Inf Inf 0 0]);
             tc.verifyEqual(squeeze(L.tier_n).', [2 0]);
             tc.verifyEqual(L.tier_db, [Inf 10]);
             % Limit 15 mW. Off tier: 0.01 to 11.11, none over 15. 10 dB
             % tier: 11.2, 12.1, 21.1, 111.1: count 2, and one more. So:
             % 10 dB for the 3 strongest. Check: 10 + 1 + 0.1 + 0.1 = 11.2 mW
-            L = aggregate_mitigation_list_rev1(1, S, tc.Key(1), tc.settings(15), 50, [0 10], 0);
+            L = aggregate_mitigation_list_rev2(1, S, tc.Key(1), tc.settings(15), 50, [0 10], 0);
             tc.verifyEqual(L.reduction_db.', [10 10 10 0]);
             tc.verifyEqual(squeeze(L.tier_n).', [0 3]);
             % The order of the input doesn't matter, and a tower outside
             % the zone gets nothing
             S = tc.four(1000, 60);
-            L = aggregate_mitigation_list_rev1(1, S, tc.Key(1), tc.settings(15), 50, [10 0], 0);
+            L = aggregate_mitigation_list_rev2(1, S, tc.Key(1), tc.settings(15), 50, [10 0], 0);
             tc.verifyEqual(L.reduction_db.', [10 10 10 0 0]);
             tc.verifyEqual(L.reductions_db.', [10 0]);
         end
@@ -189,8 +189,8 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             for p = 1:2
                 [S, R] = tc.random_site(80, p, 30 + p, 12);
                 for zone = [15 30 60]
-                    T = aggregate_turnoff_list_rev1(1, S, tc.Key(1), R, zone);
-                    L = aggregate_mitigation_list_rev1(1, S, tc.Key(1), R, zone, 0, 0);
+                    T = aggregate_turnoff_list_rev2(1, S, tc.Key(1), R, zone);
+                    L = aggregate_mitigation_list_rev2(1, S, tc.Key(1), R, zone, 0, 0);
                     tc.verifyEqual(isinf(L.reduction_db), T.off);
                     tc.verifyEqual(L.reduction_db(~T.off), zeros(nnz(~T.off), 1));
                     tc.verifyGreaterThan(nnz(T.off), 0);
@@ -205,11 +205,11 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             % has a smaller reduction than a weaker one
             [S, R] = tc.random_site(120, 1, 41, 15);
             zone = 45;
-            part2 = aggregate_turnoff_list_rev1(1, S, tc.Key(1), R, zone);
-            L = aggregate_mitigation_list_rev1(1, S, tc.Key(1), R, zone, [0 10 20 30], 0);
+            part2 = aggregate_turnoff_list_rev2(1, S, tc.Key(1), R, zone);
+            L = aggregate_mitigation_list_rev2(1, S, tc.Key(1), R, zone, [0 10 20 30], 0);
             tc.verifyLessThanOrEqual(nnz(isinf(L.reduction_db)), part2.n_off);
             tc.verifyGreaterThanOrEqual(nnz(L.reduction_db > 0), part2.n_off);     % a reduction does less than off, so no fewer towers change
-            order = mc_turnoff_order_rev1(1, S);
+            order = mc_turnoff_order_rev2(1, S);
             inside = order(S.dist_km(order) <= zone);
             tc.verifyTrue(issorted(L.reduction_db(inside), "descend"));
             tc.verifyEqual(L.reduction_db(S.dist_km > zone), zeros(nnz(S.dist_km > zone), 1));
@@ -220,11 +220,11 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
         function margins_in_one_pass_equal_one_at_a_time(tc)
             % Step 6 counts several margins in one pass over the draws
             [S, R] = tc.random_site(90, 2, 52, 15);
-            all_at_once = aggregate_mitigation_list_rev1(1, S, tc.Key, R, 40, [0 10 20], [0 0.1 0.5]);
+            all_at_once = aggregate_mitigation_list_rev2(1, S, tc.Key, R, 40, [0 10 20], [0 0.1 0.5]);
             tc.verifySize(all_at_once.reduction_db, [90 3]);
             extra = [0 0.1 0.5];
             for g = 1:3
-                one = aggregate_mitigation_list_rev1(1, S, tc.Key, R, 40, [0 10 20], extra(g));
+                one = aggregate_mitigation_list_rev2(1, S, tc.Key, R, 40, [0 10 20], extra(g));
                 tc.verifyEqual(all_at_once.reduction_db(:, g), one.reduction_db);
                 tc.verifyEqual(all_at_once.tier_n(g, :, :), one.tier_n);
             end
@@ -239,9 +239,9 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             [S, R] = tc.random_site(90, 1, 61, 15);
             longer = [false false];
             for zone = 10:5:60
-                both = aggregate_mitigation_list_rev1(1, S, tc.Key, R, zone, [0 10], 0);
-                a = aggregate_mitigation_list_rev1(1, S, tc.Key(1), R, zone, [0 10], 0);
-                b = aggregate_mitigation_list_rev1(1, S, tc.Key(2), R, zone, [0 10], 0);
+                both = aggregate_mitigation_list_rev2(1, S, tc.Key, R, zone, [0 10], 0);
+                a = aggregate_mitigation_list_rev2(1, S, tc.Key(1), R, zone, [0 10], 0);
+                b = aggregate_mitigation_list_rev2(1, S, tc.Key(2), R, zone, [0 10], 0);
                 tc.verifyEqual(both.tier_n(1, 1, 1), max(a.tier_n(1, 1, 1), b.tier_n(1, 1, 1)), "zone " + zone);
                 longer = longer | [a.tier_n(1, 1, 1) > b.tier_n(1, 1, 1), b.tier_n(1, 1, 1) > a.tier_n(1, 1, 1)];
             end
@@ -254,13 +254,13 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             % each iteration comes straight from the statistic, and the
             % distances are those where its 95th percentile isn't whole
             [S, R] = tc.random_site(90, 1, 61, 15);
-            order = mc_turnoff_order_rev1(1, S);
+            order = mc_turnoff_order_rev2(1, S);
             state = struct(tier_n=zeros(1, 1, 0), tier_factor=zeros(1, 0), a=0, b=0.1);
             fractions = 0;
             for zone = 10:5:60
-                need = mc_run_step_rev1(1, S, tc.Key(1), 1, R.mc_size, @mc_tier_count_rev1, {order, zone, R.limit_dbm - R.move_list_margin, state});
+                need = mc_run_step_rev2(1, S, tc.Key(1), 1, R.mc_size, @mc_tier_count_rev2, {order, zone, R.limit_dbm - R.move_list_margin, state});
                 p = prctile(need, 95);
-                L = aggregate_mitigation_list_rev1(1, S, tc.Key(1), R, zone, [0 10], 0);
+                L = aggregate_mitigation_list_rev2(1, S, tc.Key(1), R, zone, [0 10], 0);
                 tc.verifyEqual(L.tier_n(1, 1, 1), min(ceil(p) + (p > 0), nnz(S.dist_km <= zone)), "zone " + zone);
                 fractions = fractions + (p ~= round(p));
             end
@@ -271,9 +271,9 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             S = tc.four();
             R = tc.settings(5);
             for bad = {[10 20], [0 -3], [0 NaN], [0 10 10], zeros(1, 0)}
-                tc.verifyError(@() aggregate_mitigation_list_rev1(1, S, tc.Key(1), R, 50, bad{1}, 0), "agg:Part3Inputs");
+                tc.verifyError(@() aggregate_mitigation_list_rev2(1, S, tc.Key(1), R, 50, bad{1}, 0), "agg:Part3Inputs");
             end
-            tc.verifyError(@() aggregate_mitigation_list_rev1(1, S, tc.Key(1), R, 50, [0 10], -0.1), "agg:Part3Inputs");
+            tc.verifyError(@() aggregate_mitigation_list_rev2(1, S, tc.Key(1), R, 50, [0 10], -0.1), "agg:Part3Inputs");
         end
 
         % ---- Check and margin rule (M4, M5, M6, M13)
@@ -292,7 +292,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             old = old_tiers(mw, 12, [10 0]);
             tc.verifyEqual(old.', [10 10 0 0]);
             tc.verifyGreaterThan(sum(mw.*10.^(-old/10)), 12);
-            C = aggregate_mitigation_check_rev1(1, S, tc.Key, R, 50, [0 10], false(4, 1));
+            C = aggregate_mitigation_check_rev2(1, S, tc.Key, R, 50, [0 10], false(4, 1));
             tc.verifyEqual(C.status, "mitigated");
             tc.verifyEqual(C.reduction_db.', [10 10 10 10]);
             tc.verifyEqual(C.margin_used_db, 0);
@@ -316,7 +316,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             %     2.1 mW. Passes
             S = tc.four(1, 60);
             R = tc.settings(12);
-            C = aggregate_mitigation_check_rev1(1, S, tc.Key, R, 50, [0 10], [true; true; true; false; false]);
+            C = aggregate_mitigation_check_rev2(1, S, tc.Key, R, 50, [0 10], [true; true; true; false; false]);
             tc.verifyEqual(C.status, "mitigated");
             tc.verifyEqual(C.margin_used_db, 0.4, AbsTol=1e-12);
             tc.verifyEqual(C.reduction_db.', [Inf Inf 0 0 0]);
@@ -337,7 +337,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             S = tc.four(20, 60);
             R = tc.settings(12);
             part2_off = [true; true; true; false; false];
-            C = aggregate_mitigation_check_rev1(1, S, tc.Key, R, 50, [0 10], part2_off);
+            C = aggregate_mitigation_check_rev2(1, S, tc.Key, R, 50, [0 10], part2_off);
             tc.verifyEqual(C.status, "no_mitigation_found");
             tc.verifyEqual(isinf(C.reduction_db), part2_off);
             tc.verifyEqual(C.reduction_db(~part2_off).', [0 0]);
@@ -346,7 +346,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             tc.verifyFalse(any(C.tried.pass, "all"));
             tc.verifyEqual(C.level_dbm(:).', 10*log10([20.1 20.1]), AbsTol=1e-9);          % 0.1 + 20 mW, with Part 2's list
             % A shorter limit on the margin
-            C = aggregate_mitigation_check_rev1(1, tc.four(1, 60), tc.Key, R, 50, [0 10], part2_off, {}, max_extra_db=0.3);
+            C = aggregate_mitigation_check_rev2(1, tc.four(1, 60), tc.Key, R, 50, [0 10], part2_off, {}, max_extra_db=0.3);
             tc.verifyEqual(C.status, "no_mitigation_found");
             tc.verifyEqual(height(C.tried), 4);
         end
@@ -358,8 +358,8 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             found = false;
             for seed = 1:40
                 [S, R] = tc.random_site(60, 1, 200 + seed, 15);
-                part2 = aggregate_turnoff_list_rev1(1, S, tc.Key(1), R, 61);
-                C = aggregate_mitigation_check_rev1(1, S, tc.Key, R, 61, [0 10 20], part2.off);
+                part2 = aggregate_turnoff_list_rev2(1, S, tc.Key(1), R, 61);
+                C = aggregate_mitigation_check_rev2(1, S, tc.Key, R, 61, [0 10 20], part2.off);
                 row = find(C.tried.pass(:, 1) & ~C.tried.pass(:, 2), 1);
                 if ~isempty(row) && C.status == "mitigated"
                     tc.verifyGreaterThan(C.margin_used_db, C.tried.extra_db(row));
@@ -375,7 +375,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             % The check of Part 2's own list comes back, so the caller can
             % compare it with Part 2's level: 0.1 mW with the 3 strongest off
             S = tc.four();
-            C = aggregate_mitigation_check_rev1(1, S, tc.Key, tc.settings(12), 50, [0 10], [true; true; true; false]);
+            C = aggregate_mitigation_check_rev2(1, S, tc.Key, tc.settings(12), 50, [0 10], [true; true; true; false]);
             tc.verifyEqual(C.part2_level_dbm(:).', 10*log10([0.1 0.1]), AbsTol=1e-9);
         end
 
@@ -389,18 +389,18 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             [S, R] = tc.random_site(150, 2, 71, 18);
             R.percentile = [95 50];
             R.limit_dbm = [R.limit_dbm, R.limit_dbm - 4];
-            part2 = aggregate_turnoff_list_rev1(1, S, tc.Key(1), R, 61);
+            part2 = aggregate_turnoff_list_rev2(1, S, tc.Key(1), R, 61);
             for m = {0:10:30, 0:3:30, [0 3 10 25]}
-                C = aggregate_mitigation_check_rev1(1, S, tc.Key, R, 61, m{1}, part2.off);
+                C = aggregate_mitigation_check_rev2(1, S, tc.Key, R, 61, m{1}, part2.off);
                 tc.verifyEqual(C.status, "mitigated");
                 tc.verifyTrue(all(C.pass));
                 tc.verifyTrue(all(ismember(C.reduction_db, [m{1}, Inf])));
                 tc.verifySize(C.level_dbm, [2 2 2]);
                 factor = 10.^(-C.reduction_db/10);
                 for set = 1:2
-                    P = mc_received_power_rev1(1, S, tc.Key(set), 2, 1:R.mc_size);
+                    P = mc_received_power_rev2(1, S, tc.Key(set), 2, 1:R.mc_size);
                     agg = 10*log10(squeeze(sum(P.*factor, 1)));            % iterations by antennas
-                    P = mc_received_power_rev1(1, S, tc.Key(set), 3, 1:R.mc_size);
+                    P = mc_received_power_rev2(1, S, tc.Key(set), 3, 1:R.mc_size);
                     fresh = 10*log10(squeeze(sum(P.*factor, 1)));          % step 3's own draws (RT-216)
                     for q = 1:2
                         tc.verifyEqual(C.fresh_level_dbm(:, q, set).', prctile(fresh, R.percentile(q), 1), AbsTol=1e-9);
@@ -422,7 +422,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
                 S = tc.four();
                 R = tc.settings(15);
                 R.margin = margin;
-                C = aggregate_mitigation_check_rev1(1, S, tc.Key, R, 50, [0 10], false(4, 1));
+                C = aggregate_mitigation_check_rev2(1, S, tc.Key, R, 50, [0 10], false(4, 1));
                 tc.verifyEqual(C.tried.over_limit_db(1), 10*log10(11.2/15), AbsTol=1e-9);
                 tc.verifyEqual(all(C.tried.pass(1, :)), margin == 0);
             end
@@ -440,9 +440,9 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             S = tc.four();
             R = tc.settings(15);
             opts = {{"folder", tc.Tmp, "file_key", "k"}, {"folder", tc.Tmp, "file_key", "k"}};
-            a = aggregate_mitigation_check_rev1(1, S, tc.Key, R, 50, [0 10], false(4, 1), opts);
+            a = aggregate_mitigation_check_rev2(1, S, tc.Key, R, 50, [0 10], false(4, 1), opts);
             files_a = string({dir(fullfile(tc.Tmp, "*.mat")).name});
-            b = aggregate_mitigation_check_rev1(1, S, tc.Key, R, 50, [0 20], false(4, 1), opts);
+            b = aggregate_mitigation_check_rev2(1, S, tc.Key, R, 50, [0 20], false(4, 1), opts);
             files_b = setdiff(string({dir(fullfile(tc.Tmp, "*.mat")).name}), files_a);
             tc.verifyEqual(a.level_dbm(1), 10*log10(11.2), AbsTol=1e-9);
             tc.verifyEqual(b.level_dbm(1), 10*log10(2.2), AbsTol=1e-9);
@@ -452,7 +452,7 @@ classdef test_part3_core_rev1 < matlab.unittest.TestCase
             % A second call reads its own chunks, and gives the same answer
             stamp = dir(fullfile(tc.Tmp, files_a(1))).datenum;
             pause(1.1);
-            again = aggregate_mitigation_check_rev1(1, S, tc.Key, R, 50, [0 10], false(4, 1), opts);
+            again = aggregate_mitigation_check_rev2(1, S, tc.Key, R, 50, [0 10], false(4, 1), opts);
             tc.verifyEqual(again, a);
             tc.verifyEqual(dir(fullfile(tc.Tmp, files_a(1))).datenum, stamp);
         end
