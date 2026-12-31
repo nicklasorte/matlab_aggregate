@@ -122,6 +122,7 @@ end
 % part2
 part2_bugsplat_maps_azimuth_radial_multi_pop2023_geoplot_rev16(app, rev, built.cell_sim_data, redo("part2"), 0);
 single_entry_record_rev1(app, rev, built.cell_sim_data);           % ties the zones to these inputs, for merge_zones_rev1
+% OUTPUT: the radial zone of Part 2. The union uses the convex one (zone_table_single_rev1)
 result.zones = zone_table(rev, extractAfter(leaf, "Rev"), t.data_label1);
 part = fullfile(rev, "single_entry_zones_" + feature("getpid") + ".part.csv");
 writetable(result.zones, part);

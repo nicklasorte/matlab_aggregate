@@ -118,6 +118,7 @@ for p = 1:max(last_phase)
         continue
     end
     rows_p = T(ismember(T.data_label1, label(here)), :);
+    % BRANCH: one receiver with a reduction of 0 dB only takes Part 3's rows out of the whole phase
     if any(ismember(label(here), off))
         rows_p = rows_p(rows_p.source ~= "part3", :);              % 0 dB for the whole phase
     end
@@ -126,6 +127,8 @@ for p = 1:max(last_phase)
     phase(end + 1) = struct(number=p, part4=r); %#ok<AGROW> three phases
     n = height(r.summary);
     place = string(receivers.site_id(here));
+    % CHECK: every blank site_id gets the label of the first receiver, so several receivers without a site_id
+    % count as one place in the places column. The people don't depend on it. union_zones_rev1 fills site_id first
     place(ismissing(place) | place == "") = label(find(here, 1));
     rows{end + 1, 1} = [table(repmat(p, n, 1), repmat(numel(unique(place)), n, 1), repmat(nnz(here), n, 1), ...
         repmat(strjoin(label(on & ~here), ", "), n, 1), VariableNames=["phase", "places", "receivers", "missing"]), r.summary]; %#ok<AGROW>

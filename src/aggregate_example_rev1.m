@@ -80,6 +80,7 @@ C = aggregate_check_rev1(app, S, key, R, off, workers=opts.workers);
 if ~isequal(sum(off, 1).', s.n_off(k)) || any(abs(C.level_dbm(:) - reshape(s.level_dbm(k, :, :), [], 1)) > 1e-9)
     error("agg:Example", "%s: the draws don't give the saved Part 2 result. The inputs or the code changed: run Part 2 again.", label);
 end
+% EQ: I/N (dB) = aggregate (dBm) - limit (dBm) + I/N limit (dB)
 draws = arrayfun(@(j) C.agg_dbm(:, j, antenna(k(j))) - R.limit_dbm(1) + R.in_ratio_db(1), 1:numel(km), UniformOutput=false).';
 
 % ---- Files
@@ -126,6 +127,7 @@ end
 
 % ------------------------------------------------------------------------
 function draw_map(fig, tower, dist_km, off, pts, km, radius_km, basemap, what)
+% One map: each tower by its state, the distance, and the search radius
 gx = geoaxes(fig);
 geobasemap(gx, basemap);
 hold(gx, "on");
@@ -151,6 +153,7 @@ legend(gx, h, Location="southoutside", NumColumns=3);
 end
 
 function draw_cdf(fig, x, value, limit, percentile)
+% One CDF of the aggregate I/N (dB), with the limit and the percentile
 ax = axes(fig);
 hold(ax, "on");
 x = x(isfinite(x));                                % -Inf: every transmitter is off

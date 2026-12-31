@@ -132,6 +132,7 @@ census_key = census_info;
 if isfield(census_key, "files")
     census_key.files = cellstr(census_key.files.sha256);
 end
+% CACHE: the results folder carries this hash of the zones, the census, the tag, and the code
 key = string(stable_hash_rev1({cellstr(T.data_label1), cellstr(T.site_id), cellstr(T.mitigation), cellstr(T.shape), cellstr(T.status), ...
     double(T.in_total), T.distance_km, T.n_towers, cellstr(T.note), T.polygon, census_key, char(tag), char(code)}));
 from = intersect(["aggregate_km", "single_km", "set_by"], string(T.Properties.VariableNames));
@@ -157,6 +158,8 @@ remove = onCleanup(@() drop(work));
 pop = census.tracts(:, 4);
 tz = s5_tract_zone_rev1(T.polygon, census.tracts(:, 2), census.tracts(:, 3));
 T.tracts = full(sum(tz, 1)).';
+% ASSUMPTION: everyone in a census tract lives at its center
+% OUTPUT: the people inside this zone. A person inside two zones is in both rows
 T.population = full(tz.'*pop);
 none = T.shape == "none";
 T.tracts(none) = NaN;                              % no result: unknown, not 0 people
@@ -300,6 +303,7 @@ end
 end
 
 function drop(folder)
+% Delete a folder if it is there
 if isfolder(folder)
     rmdir(folder, "s");
 end

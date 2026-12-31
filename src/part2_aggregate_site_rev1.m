@@ -119,6 +119,8 @@ key = mc_draw_key_rev1(app, R.base_seed, R.draw_rev, label, 1:num_sets);
     "aggregate_zone_search_rev1"; "aggregate_zone_sets_rev1"; "part2_aggregate_site_rev1"; "radius_note_rev1"; ...
     "part0_code_sha256_rev1"; "part0_site_folder_rev1"; "drop_mitigation_column_rev1"; "save_atomic_rev1"]);
 inputs = stable_hash_rev1({S, R, char(code)});
+% CACHE: the chunk folder and the result carry this hash of the draws, every table and run value, and the
+% code. Any change makes a new one, and tf_recalc deletes the current one
 set_key = arrayfun(@(k) string(stable_hash_rev1({k.text, inputs})), key).';
 run_key = string(stable_hash_rev1(set_key));
 chunk_folder = fullfile(folder, "part2_" + set_key);
@@ -162,6 +164,7 @@ site = aggregate_zone_sets_rev1(app, [z.zone_km], R.step_km, top, @lists_at, @ch
 
 sets = repmat(struct(draw_set=0, status="", zone_km=NaN, distance_km=[], in_search=[], visited_km=[], n_off=[], ...
     level_dbm=[], in_db=[], pass=[], curve=[]), 1, num_sets);
+% EQ: I/N (dB) = level (dBm) + (I/N limit (dB) - limit (dBm))
 to_in = reshape(R.in_ratio_db - R.limit_dbm, 1, 1, []);
 row = NaN(num_sets, 5);                        % n_off, over_limit_db, next_shorter_km, its dB, site_zone_over_db
 fails_km = zeros(0, 1);
@@ -212,6 +215,7 @@ end
 [~, own] = sort(info.row(at_zone));            % back to the order of the site's own list
 bs = info.sim_array_list_bs(at_zone, :);
 bs = bs(own, :);
+% OUTPUT: the zone is the shortest distance tried at which every set of draws passes, not a proven minimum
 part2_result = struct(site_label=label, status=site.status, zone_km=site.zone_km, ...
     zone_range_km=[min(draw_sets.zone_km), max(draw_sets.zone_km)], moved_out_km=site.moved_km, ...
     over_limit_db=max(row(:, 5)), next_shorter_km=shorter_km, next_shorter_over_db=shorter_db, fails_above_km=fails_above, ...
@@ -242,6 +246,7 @@ end
     end
 
     function x = evaluate(m, d)
+        % Set m's turnoff list and aggregate check at distances d (km). Keeps nothing
         common = run_options(m);
         T = aggregate_turnoff_list_rev1(app, S, key(m), R, d, common{:});
         C = aggregate_check_rev1(app, S, key(m), R, T.off, common{:});
@@ -249,6 +254,7 @@ end
     end
 
     function c = run_options(m)
+        % The options of mc_run_step_rev1 for set m
         c = {"workers", opts.workers, "num_chunks", opts.num_chunks, "folder", chunk_folder(m), "file_key", set_key(m)};
     end
 
@@ -280,6 +286,7 @@ end
     end
 
     function f = full_curve(m)
+        % Every step_km from 0 to the top for set m, compared with what the search found
         x = evaluate(m, union((0:R.step_km:top).', done(m).distance_km));
         [~, k] = ismember(done(m).distance_km, x.distance_km);
         if ~isequal(x.off(:, k), done(m).off) || ~isequal(x.level_dbm(k, :), done(m).level_dbm(:, :))
@@ -324,6 +331,7 @@ t = radius_note_rev1(zone_km, radius_km, source, spacing);
 end
 
 function t = notes_of(z, site, fails_above, top)
+% What a reader has to know about the zone, one string each
 t = strings(0, 1);
 lost = nnz(isnan([z.zone_km]));
 if lost > 0

@@ -99,6 +99,8 @@ g = one(in_site(label + "_tx_geometry"), "tx_geometry");
 [n, p] = size(g.dist_km);
 need(isequal(size(bs), [n 9]) && n > 0, "_sim_array_list_bs and _tx_geometry have different numbers of towers");
 need(p == size(get("base_protection_pts"), 1), "_tx_geometry and base_protection_pts have different numbers of antennas");
+% Columns of sim_array_list_bs read here: 1 latitude and 2 longitude (deg), 3 height (m), 4 EIRP (dBm for
+% handsets, dBm/MHz for base stations), and 5 tower ID
 [~, order] = sort(bs(:, 5));
 bs = bs(order, :);
 need(all(diff(bs(:, 5)) > 0), "a tower ID repeats");
@@ -106,6 +108,7 @@ S.site_label = label;
 S.id = bs(:, 5);
 S.reliability = reliability;
 S.dist_km = g.dist_km(order, :);
+% EQ: fixed_dbm = EIRP + tower gain toward the site (dB) + receive gain toward the tower (dBi)
 S.fixed_dbm = bs(:, 4) + g.tx_gain_db(order, :) + g.rx_gain_dbi(order, :);
 
 % ---- Path loss and clutter
@@ -122,6 +125,7 @@ for a = 1:p
     S.loss_db(:, :, a) = table_of("ITM_pathloss" + tail, "pathloss");
     S.clutter_db(:, :, a) = table_of("P2108_clutter_loss" + tail, "clutter_loss");
 end
+% EQ: free-space loss (dB) between isotropic antennas, from the distance in km and the frequency in MHz
 free_space = 20*log10(max(S.dist_km, 1e-3)) + 20*log10(double(get("FreqMHz"))) + 32.45;
 low = reshape(min(S.loss_db, [], 1), n, p) - free_space < -6.01;
 need(~any(low, "all"), nnz(low) + " path loss(es) are more than 6 dB below free space: the rows might belong to other towers. Run Part 1 again");
@@ -137,6 +141,7 @@ end
 info = struct(sim_array_list_bs=bs, row=order, part1_digest=digest, mc_draw_sets=draw_sets);
 
     function x = table_of(name, variable)
+        % One of Part 1's tables (dB), in S's tower order, reliabilities by towers
         s = whole(in_site(name));
         need(isfield(s, variable) && isfield(s, "part1_digest"), name + ".mat has no " + variable + " or part1_digest");
         need(string(s.part1_digest) == digest, name + ".mat has another part1_digest: run Part 1 again");
@@ -145,6 +150,7 @@ info = struct(sim_array_list_bs=bs, row=order, part1_digest=digest, mc_draw_sets
     end
 
     function s = whole(file)
+        % Every variable of a file. A file that won't load stops the site
         try
             s = load(file);
         catch
@@ -153,12 +159,14 @@ info = struct(sim_array_list_bs=bs, row=order, part1_digest=digest, mc_draw_sets
     end
 
     function v = one(file, variable)
+        % One variable of a file
         s = whole(file);
         need(isfield(s, variable), file + " has no " + variable);
         v = s.(variable);
     end
 
     function need(ok, message)
+        % Stop with the site's name when ok is false
         if ~ok
             error("agg:Part2Inputs", "%s: %s.", label, message);
         end

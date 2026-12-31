@@ -53,6 +53,7 @@ end
 
 % ------------------------------------------------------------------------
 function file = draw_one(S, T, id, label, Z, c, words, file)
+% One map of the zone Z (polyshape) over the areas S, with a table of T. id and label are its columns
 fig = figure(Visible="off", Theme="light", Color="w", Position=[50 50 1500 900]);
 done = onCleanup(@() close(fig));
 gx = base_map(fig, [0.02 0.05 0.60 0.86], c);
@@ -185,6 +186,7 @@ end
 
 % ------------------------------------------------------------------------
 function gx = base_map(fig, position, c)
+% Map axes with the PEA boundaries, tagged pea
 gx = geoaxes(fig, Position=position);
 geobasemap(gx, "none");                            % the lines give the setting, with no network
 hold(gx, "on")
@@ -197,11 +199,13 @@ geoplot(gx, b(:, 1), b(:, 2), "-", Color=[0.78 0.80 0.82], LineWidth=0.6, Displa
 end
 
 function states(gx)
+% Add the state lines
 s = shaperead("usastatehi.shp", UseGeoCoords=true);
 geoplot(gx, [s.Lat], [s.Lon], "--", Color=[0.29 0.31 0.33], LineWidth=0.9, DisplayName="State line");
 end
 
 function p = shape_of(b)
+% polyshape, x longitude and y latitude, of a [lat lon] boundary
 if isempty(b)
     p = polyshape;
 else
@@ -228,6 +232,7 @@ end
 end
 
 function fill_all(gx, p, color, name)
+% Fill the shapes that have an area in one color, with one legend entry
 p = p(area(p) > 0);
 if ~isempty(p)
     geoplot(gx, arrayfun(@geo, p(:)), FaceColor=color, FaceAlpha=1, EdgeColor="none", HandleVisibility="off");

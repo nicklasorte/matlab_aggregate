@@ -42,6 +42,7 @@ z.tried_level = cell(0, 1);
 if any(isnan(zone_km))
     return
 end
+% ASSUMPTION: the largest zone of the sets of draws is a cautious choice. It isn't a confidence bound
 first = max(zone_km);
 for d = unique([first:step_km:top_km, top_km])
     off = any(lists_at(d), 2);

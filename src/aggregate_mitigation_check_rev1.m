@@ -74,6 +74,8 @@ if isempty(run_options)
 end
 num_q = numel(R.limit_dbm);
 num_m = numel(key);
+% Margins to try: 0, step_db, 2*step_db, and so on, up to max_extra_db (dB). The 1e-9 keeps the last one
+% when the division comes out just under a whole number
 extra = (0:floor(opts.max_extra_db/opts.step_db + 1e-9))*opts.step_db;
 rounds = [{1}, mat2cell(2:numel(extra), 1, diff(unique([0:opts.per_round:numel(extra) - 1, numel(extra) - 1])))];
 part2_list = zeros(n, 1);
@@ -120,6 +122,7 @@ C.reductions_db = L.reductions_db;
 C.over_limit_db = over(reshape(C.level_dbm, 1, p, num_q, num_m));
 C.tried = tried;
 C.part2_level_dbm = part2_level;
+% RANDOM: step 3's draws. Neither the list nor the check has used them
 fresh = check(C.reduction_db, 3);
 C.fresh_level_dbm = reshape(fresh, p, num_q, num_m);
 C.fresh_over_limit_db = over(fresh);
@@ -127,6 +130,7 @@ C.fresh_over_limit_db = over(fresh);
     function [level, pass] = check(reduction, step)
         % Each list (a column of reductions) with every set of draws: level
         % is D lists by A by Q by M, and pass is D by M
+        % EQ: power factor = 10^(-reduction/10)
         factor = 10.^(-reduction/10);              % 0 for off
         num_d = width(factor);
         level = zeros(num_d, p, num_q, num_m);

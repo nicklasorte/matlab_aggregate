@@ -66,6 +66,7 @@ c = p7_boundaries_rev1(c, true);
 polygon = zones.polygon;
 
 % ---- Which zones encumber which areas, by boundary
+% OUTPUT: areas by zones, true when the zone overlaps any part of the area
 pea_hit = p4_zone_overlap_rev1(polygon, c.pea(:, 3)) > 0;
 ua_hit = p4_zone_overlap_rev1(polygon, c.ua_boundary(:, 3)) > 0;
 center = s5_tract_zone_rev1(polygon, c.tracts(:, 2), c.tracts(:, 3));
@@ -74,6 +75,7 @@ tract_hit = p7_touch_rev1(polygon, c.tract_boundary, center);
 % ---- One row for each area
 in_zone = any(center, 2);
 pea_number = double(cell2mat(c.pea(:, 2)));
+% ASSUMPTION: people are at the center of their tract for a PEA, and of their block group for an urban area
 pea_people = share_of(c.tracts(:, 6), c.tracts(:, 4), in_zone, pea_number);
 points = vertcat(c.ua_boundary{:, 6});
 ua_number = double(cell2mat(c.ua_boundary(:, 2)));
@@ -148,11 +150,13 @@ T = [T, lists(hit(i, :), name)];
 end
 
 function T = lists(hit, name)
+% For each area: how many zones, and their names
 [z, a] = find(hit.');
 T = table(full(sum(hit, 2)), p4_join_by_rev1(name(z), a, size(hit, 1)), VariableNames=["Zones", "Zone names"]);
 end
 
 function s = name_of(number, all_numbers, names)
+% The name of each number, blank when it has none
 s = strings(size(number));                         % a tract outside every urban area stays blank
 [found, at] = ismember(number, all_numbers);
 s(found) = names(at(found));
@@ -198,6 +202,7 @@ T = array2table(s, VariableNames=[head, head + ", continued " + (1:most - 1)]);
 end
 
 function R = read_me(zones, polygon, about)
+% The text of the Read me sheet
 none = string(zones.zone_id(cellfun(@isempty, polygon)));
 if isempty(none)
     none = "None.";

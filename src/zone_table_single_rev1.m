@@ -66,8 +66,10 @@ for k = 1:numel(label)
         for a = 1:height(pts)
             d(:, a) = distance(pts(a, 1), pts(a, 2), p(:, 1), p(:, 2), wgs84);
         end
+        % OUTPUT: from the farthest corner of the outline to its nearest antenna, on the WGS84 ellipsoid (km)
         far = max(min(d, [], 2));
         status = "protected";
+        % ASSUMPTION: as in merge_zones_rev1, a zone past 90% of the search radius might be cut short by it
         if far > 0.9*radius
             status = "radius_too_short";
         end

@@ -141,6 +141,7 @@ empty = struct(site_label=label, status="skipped", part2_zone_km=NaN, reductions
     limit_dbm=[], percentile=[], margin=NaN, notes=strings(0, 1));
 record = struct(key="", part2_key="", reductions_db=m(:), code_sha256=code, code_files=code_files, matlab=string(version), computer=string(computer));
 
+% BRANCH: Part 3 runs for towers only, with a reduction above 0 dB, and when Part 2 made a turnoff list
 skip = "";
 if isequal(m, 0)                                   % nothing to do, as in the old wrapper. Part 2 isn't needed
     skip = "the site's only reduction is 0 dB (array_mitigation), so Part 3 is skipped";
@@ -163,6 +164,7 @@ end
 
 part2 = part2_aggregate_site_rev1(app, rev_folder, cell_sim_data, label, workers=opts.workers, num_chunks=opts.num_chunks);
 settings = struct(step_db=0.1, max_extra_db=2);    % decision D3 of the plan
+% CACHE: the result carries this hash of Part 2's result, the reductions, the settings, and the code
 record.key = string(stable_hash_rev1({char(part2.record.key), m, settings, char(code)}));
 record.part2_key = part2.record.key;
 set_key = arrayfun(@(k) string(stable_hash_rev1({char(k), char(code)})), part2.record.set_key);
@@ -284,6 +286,7 @@ tf = isequal(size(a), size(b)) && all(a(:) == b(:) | abs(a(:) - b(:)) <= 1e-9);
 end
 
 function t = notes_of(C, zones, settings)
+% What a reader has to know about the tiers, one string each
 t = strings(0, 1);
 if C.status == "no_mitigation_found"
     t(end + 1, 1) = sprintf("no list of reductions protects the site with up to %g dB more list margin, so the list is Part 2's own", settings.max_extra_db);

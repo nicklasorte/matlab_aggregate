@@ -344,6 +344,7 @@ end
 
 % ------------------------------------------------------------------------
 function s = apply_overrides(s, args)
+% The settings s with the name-value pairs of the call in place
 if mod(numel(args), 2) ~= 0
     error("aggRun:Settings", "Overrides come as name-value pairs.");
 end
@@ -474,6 +475,7 @@ t = table(cases.site_label, cases.data_label1, cases.sat_id, cases.n_points, in_
 end
 
 function print_summary(t, last_line, run, all_counted)
+% The table of results in the Command Window
 handsets = run.tx_source == "ue_grid";
 words = ["towers in range", "limit (dBm/MHz)"];
 in_range = "towers_in_range";

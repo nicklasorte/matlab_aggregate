@@ -96,6 +96,7 @@ if opts.tf_error && height(report) > 0
 end
 
     function add(w, p)
+        % Record one problem p at place w
         where(end + 1, 1) = w;
         problem(end + 1, 1) = p;
     end
@@ -124,6 +125,7 @@ end
     end
 
     function [v, ok] = number(file, name)
+        % load_var for a variable that must be one finite number
         [v, ok] = load_var(file, name);
         if ok && ~(is_numeric(v) && isscalar(v) && isfinite(v))
             add(file, name + " must be one finite number");
@@ -217,6 +219,7 @@ end
     end
 
     function check_site(label, row, header, k)
+        % Every file of one site. row is its cell_sim_data row, and k its number, for messages
         if ~isfolder(fullfile(rev_folder, label))
             add(label, "the site has no folder: run Part 0");
             return
@@ -319,9 +322,11 @@ end
 end
 
 function tf = is_numeric(v)
+% Real numbers of any numeric class
 tf = isnumeric(v) && isreal(v);
 end
 
 function s = size_text(v)
+% The size and class of a value, for messages
 s = strjoin(string(size(v)), "-by-") + " " + class(v);
 end

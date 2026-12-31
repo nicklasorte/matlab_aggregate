@@ -36,6 +36,7 @@ for p = 1:size(rx, 1)
     end
 end
 in_us = part0_us_boundary_rev1();
+% ASSUMPTION: no tower is in the sea or outside the United States
 keep = ~part0_on_the_sea_rev1(app, bs(:, 1), bs(:, 2), opts.elevation_fn);
 keep(keep) = in_us(bs(keep, 1), bs(keep, 2));
 if ~any(keep)

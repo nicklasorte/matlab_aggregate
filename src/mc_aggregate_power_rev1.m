@@ -21,6 +21,7 @@ for d = 1:size(off, 2)
     if any(on)
         for a = 1:size(P, 3)
             total = cumsum(P(on, :, a), 1);
+            % EQ: aggregate (dBm) = 10*log10(sum of the powers in mW of the towers that are on)
             agg_dbm(:, d, a) = 10*log10(total(end, :));
         end
     end

@@ -335,6 +335,7 @@ end
 
 % ------------------------------------------------------------------------
 function [t, bad] = read_sheet(file, sheet, want, time_cells)
+% One table sheet: headers in row 1, then a row for each item. bad lists the problems
 bad = strings(0, 1);
 c = readcell(file, Sheet=sheet, Range="A1");
 t = empty_table(want);
@@ -403,6 +404,7 @@ end
 end
 
 function t = empty_table(want)
+% A table with the columns of the sheet and no rows
 types = repmat("double", height(want), 1);
 types(ismember(want.type, ["label", "text"])) = "string";
 types(want.type == "list") = "cell";
@@ -504,6 +506,7 @@ s(ismissing(s)) = "";
 end
 
 function s = column_letters(k)
+% Excel letters of column number k: 1 is A, 27 is AA
 s = "";
 while k > 0
     s = char('A' + mod(k - 1, 26)) + s;
@@ -580,6 +583,7 @@ tf = ismember(id, [14:22, 45:47, custom_time]);
 end
 
 function v = attribute(tag, name)
+% The value of an attribute of an XML tag, or "" without it
 v = string(regexp(tag, "\s" + name + "=""([^""]*)""", "tokens", "once"));
 if isempty(v)
     v = "";

@@ -33,6 +33,7 @@ distance_km = distance_km(:);
 [n, p] = size(S.dist_km);
 num_d = numel(distance_km);
 T = struct(distance_km=distance_km, off=false(n, num_d), n_off=zeros(num_d, 1), k=zeros(num_d, p), need=[]);
+% BRANCH: tf_full_turnoff 1 turns off every tower inside the distance. 0 counts the strongest ones
 if R.tf_full_turnoff == 1
     inside = S.dist_km <= reshape(distance_km, 1, 1, num_d);
     T.off = reshape(any(inside, 2), n, num_d);
@@ -41,11 +42,14 @@ if R.tf_full_turnoff == 1
     return
 end
 order = mc_turnoff_order_rev1(app, S);
+% EQ: limit of the list (dBm) = limit - move_list_margin (dB). A margin above 0 turns off more towers
 T.need = mc_run_step_rev1(app, S, key, 1, R.mc_size, @mc_turnoff_count_rev1, ...
     {order, distance_km, R.limit_dbm - R.move_list_margin}, varargin{:}, name="turnoff_" + stable_hash_rev1(distance_km));
 num_q = numel(R.limit_dbm);
 T.k = zeros(num_d, p, num_q);
 for q = 1:num_q
+    % OUTPUT: the percentile, over the iterations, of the number of towers to turn off, rounded up.
+    % It isn't the count of any one iteration
     T.k(:, :, q) = reshape(ceil(prctile(T.need(:, :, :, q), R.percentile(q), 1)), num_d, p);
 end
 k = max(T.k, [], 3);

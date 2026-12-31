@@ -58,6 +58,8 @@ elseif result(0)
 end
 low = 0;
 high = top;
+% ASSUMPTION: the distances have one crossing from fail to pass. low fails and high passes at every turn.
+% With several crossings, the search ends at any one of them
 while high - low > step_km
     middle = round((low + high)/2);
     if ~ismember(middle, known(:, 1))
@@ -74,6 +76,7 @@ z.zone_km = high;
 z.status = "protected";
 
     function look_up(d)
+        % Ask passes about the distances that aren't known yet, in one call
         d = setdiff(d, known(:, 1));             % sorted, each once
         d = d(:);
         p = passes(d);
@@ -85,6 +88,7 @@ z.status = "protected";
     end
 
     function tf = result(d)
+        % The known answer for distance d (km)
         tf = known(known(:, 1) == d, 2) == 1;
     end
 end

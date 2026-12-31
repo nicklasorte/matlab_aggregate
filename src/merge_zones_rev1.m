@@ -100,6 +100,7 @@ for site = unique(aggregate.data_label1, "stable").'
     if ismember("radius_km", string(A.Properties.VariableNames))
         radius = A.radius_km(1);                    % the two searches can have different radii
     end
+    % ASSUMPTION: a zone past 90% of the search radius might be cut short by it, so it counts as a lower bound
     short = any(A.status == "not_protected") || max(A.distance_km) > 0.9*radius || any(S.status == "radius_too_short" & S.mitigation_db == 0);
     if short                                       % one lower bound for the site
         k = find(A.shape == "circle", 1);
@@ -111,6 +112,7 @@ for site = unique(aggregate.data_label1, "stable").'
         A.note = "a zone reaches the search radius: the people inside are a lower bound";
     end
     for j = 1:height(A)
+        % The single-entry zone that goes with this row: the reduction after which a place still exceeds the limit (dB)
         db = 0;
         if A.source(j) == "levels"
             db = A.mitigation_db(j);
@@ -180,6 +182,7 @@ elseif isempty(s)
     set_by = "aggregate";
     return
 end
+% ASSUMPTION: edges are straight in latitude and longitude. The areas are in square degrees, and only compared
 pa = polyshape(a(:, 2), a(:, 1));
 ps = polyshape(s(:, 2), s(:, 1));
 small = 1e-9*min(area(pa), area(ps));              % square degrees: rounding, not a place

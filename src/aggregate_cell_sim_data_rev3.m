@@ -82,6 +82,7 @@ if r.tx_source == "ue_grid"                       % the handsets' own values, in
     r.tf_full_turnoff = r.ue_tf_full_turnoff;
     r.sim_radius_km = r.ue_sim_radius_km;
     r.mc_size = r.ue_mc_size;
+    % ASSUMPTION: every handset has clutter
     r.tf_clutter = 1;
 end
 L = in.Locations(in.Locations.run == 1, :);
@@ -134,6 +135,7 @@ for j = 1:numel(first)                        % one FDR call per distinct receiv
     if per_mhz
         limit = f.threshold_dbm_mhz;
     end
+    % EQ: limit = noise + I/N + FDR + polarization loss (dBm/MHz for base stations, dBm for handsets)
     value(j, :) = [f.fdr_db, f.noise_bw_hz, limit + r.X_POL_dB];
 end
 fdr{:, 2:4} = value(same, :);
@@ -194,10 +196,12 @@ t.Noise_TempK = L.Noise_TempK;
 t.in_ratio = L.in_ratio;
 t.mc_percentile = L.mc_percentile;
 t.X_POL_dB(:) = r.X_POL_dB;
+% EQ: fdr_dB (dB) = total FDR - 10*log10(carrier bandwidth / noise bandwidth of the receiver)
 t.fdr_dB = fdr.fdr_db - 10*log10(r.carrier_bw_mhz*1e6./fdr.noise_bw_hz);
 t.dpa_threshold = fdr.limit_dbm;
 t.second_in_ratio(:) = r.second_in_ratio;
 t.second_mc_percentile(:) = r.second_mc_percentile;
+% EQ: second limit = limit - first I/N + second I/N (dB)
 t.dpa_second_threshold = fdr.limit_dbm - L.in_ratio + r.second_in_ratio;    % NaN without a second criterion
 t.Sat_ID = L.sat_id;
 t.TF_Custom_Ant_Pattern(:) = 1;

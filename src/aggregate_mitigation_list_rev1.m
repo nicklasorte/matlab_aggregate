@@ -72,8 +72,10 @@ num_g = numel(extra_db);
 num_q = numel(R.limit_dbm);
 order = mc_turnoff_order_rev1(app, S);
 inside = S.dist_km <= zone_km;
+% EQ: limit of the list (dBm) = limit - move_list_margin - added margin (dB)
 limit = reshape(R.limit_dbm, 1, num_q) - R.move_list_margin - extra_db(:);      % G by Q
 tier_db = [Inf, m(1:end - 1)];
+% EQ: power factor = 10^(-reduction/10)
 factor = 10.^(-tier_db/10);                        % 0 for off
 tier_n = zeros(num_g, p, 0);
 for t = 1:num_t
@@ -86,6 +88,7 @@ for t = 1:num_t
             need = mc_run_step_rev1(app, S, key(s), 1, R.mc_size, @mc_tier_count_rev1, {order, zone_km, limit, state}, ...
                 run_options{s}{:}, name=name);
             for q = 1:num_q
+                % OUTPUT: the largest percentile of the count over the criteria and the sets of draws, rounded up
                 k = max(k, reshape(ceil(prctile(need(:, :, :, q), R.percentile(q), 1)), num_g, p));
             end
         end

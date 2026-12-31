@@ -104,6 +104,7 @@ end
 end
 
 function x = one_number(x, name)
+% x as a double, or an error when it isn't one finite number
 if ~(isnumeric(x) || islogical(x)) || ~isscalar(x) || ~isfinite(x)
     error("agg:RunFiles", "%s must be one finite number.", name);
 end

@@ -83,6 +83,7 @@ end
 
 % ------------------------------------------------------------------------
 function s = take_settings(s, args)
+% The settings s with the name-value pairs of the call in place
 if mod(numel(args), 2) ~= 0
     error("aggStart:Settings", "Settings come as name-value pairs.");
 end
@@ -130,6 +131,7 @@ p = string(p);
 end
 
 function check_matlab(s)
+% Stop when the MATLAB release or a toolbox is missing
 if isMATLABReleaseOlderThan("R2025b")
     error("aggStart:Matlab", "This needs MATLAB R2025b or later. This is %s.", version("-release"));
 end

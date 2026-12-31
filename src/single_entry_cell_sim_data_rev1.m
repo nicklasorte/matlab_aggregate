@@ -57,6 +57,7 @@ end
 in.base_station_file = "";                         % no tower file: the grid takes its place
 r = in.Run;
 L = in.Locations(in.Locations.run == 1, :);
+% BRANCH: one handset (tx_source ue_grid) or one tower. Each has its own EIRP, spacing, radius, and percentages
 if handset
     height_m = repmat(r.ue_height_m, height(L), 1);
     [eirp, spacing_km, radius_km, rel] = deal(r.ue_eirp_dbm, r.ue_single_grid_km, r.ue_single_radius_km, r.ue_single_reliability);
@@ -104,6 +105,7 @@ if handset                                         % points from one step out, n
 end
 data_header = cell_sim_data(1, :).';
 for k = 2:size(cell_sim_data, 1)
+    % EQ: single entry's own limit and required path loss, in part0_dpa_threshold_rev1. The aggregate's isn't used
     [limit, loss] = part0_dpa_threshold_rev1(app, cell_sim_data(k, :), data_header, run.bs_eirp_reductions);
     cell_sim_data(k, header == "dpa_threshold") = {limit};
     cell_sim_data(k, header == "required_pathloss") = {loss};

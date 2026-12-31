@@ -138,6 +138,7 @@ movefile(zipped, file, "f");
 end
 
 function put(file, text)
+% Write one UTF-8 text file
 id = fopen(file, "w", "n", "UTF-8");
 if id < 0
     error("agg:Template", "Can't write %s.", file);
@@ -147,6 +148,7 @@ fclose(id);
 end
 
 function stop_on_unknown(given, known, what)
+% Stop on a name that isn't an input
 lost = setdiff(given, known);
 if ~isempty(lost)
     error("agg:Template", "Not a %s: %s.", what, strjoin(lost, ", "));

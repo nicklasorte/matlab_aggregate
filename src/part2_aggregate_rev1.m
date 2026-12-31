@@ -95,6 +95,7 @@ end
 end
 
 function pool = open_pool(workers)
+% The open process pool, or a new one, with this code on its path
 pool = gcp("nocreate");
 if isa(pool, "parallel.ThreadPool")
     error("agg:ThreadPool", "The open pool is thread-based, and Part 2 needs a process pool. Close it with delete(gcp(""nocreate"")), or use 0 workers.");

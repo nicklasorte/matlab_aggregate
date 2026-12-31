@@ -38,11 +38,14 @@ if isempty(id) || any(id < 1 | id > top | id ~= round(id))
 elseif any(iterations < 1 | iterations ~= round(iterations))
     error("agg:Draw", "Iterations must be whole numbers, 1 or more.");
 end
+% RANDOM: uniform from 0 to 1. The stream sets the site, step, and variable, the substream
+% the iteration, and the place in the substream the tower ID
 s = RandStream.create("philox4x32_10", NumStreams=2^36, StreamIndices=key.stream_base + 4*(step - 1) + variable, Seed=key.seed);
 last = max(id);
 u = zeros(numel(id), numel(iterations));
 for j = 1:numel(iterations)                   % a stream is set to one substream at a time
     s.Substream = iterations(j);
+    % Don't draw only the towers asked for: a tower's number is the one at its ID, and saved results depend on it
     x = rand(s, last, 1);
     u(:, j) = x(id);
 end

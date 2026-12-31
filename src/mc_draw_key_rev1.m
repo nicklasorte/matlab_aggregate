@@ -49,6 +49,7 @@ for k = numel(site_label):-1:1
             parts{end + 1} = draw_set(m); %#ok<AGROW> one more part
             text = text + "|set " + draw_set(m);
         end
+        % RANDOM: this hash sets the seed and the stream. Don't change parts or their order: saved draws depend on them
         h = stable_hash_rev1(parts);
         key(m, k) = struct(site_label=site_label(k), base_seed=base_seed, draw_rev=draw_rev, draw_set=draw_set(m), rule=rule, ...
             text=text, seed=hex2dec(h(1:8)), stream_base=16*hex2dec(h(9:16)));

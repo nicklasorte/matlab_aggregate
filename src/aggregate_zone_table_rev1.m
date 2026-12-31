@@ -109,6 +109,7 @@ for k = 1:numel(label)
             end
             [p3, note] = part3_of(folder, label(k), r, site_reductions_rev1(app, rev_folder, cell_sim_data, label(k)));
             rows(end + 1, :) = add("part2", "part2_distance", NaN, "circle", "protected", true, r.zone_km, NaN, circle(pts, r.zone_km), note); %#ok<AGROW>
+            % OUTPUT: the outline of the towers that turn off, with the antennas inside. It isn't the zone distance
             z = mitigation_zone_rev1(app, pts, r.turnoff_list_bs(:, 1:2));
             rows(end + 1, :) = add("part2", "part2_turnoff", NaN, "hull", "protected", true, z.max_km, z.n_towers, z.hull, ""); %#ok<AGROW>
             rows(end + 1, :) = add("part2", "part2_turnoff", NaN, "azimuth", "protected", true, z.max_km, z.n_towers, z.azimuth, ""); %#ok<AGROW>

@@ -25,6 +25,7 @@ arguments
     ue_grid_km (1, 1) double = NaN
 end
 note = strings(0, 1);
+% ASSUMPTION: a zone up to 90% of the search radius is far enough from it. The help says when that fails
 if zone_km <= 0.9*radius_km
     return
 end

@@ -230,6 +230,7 @@ end
 end
 
 function s = claim_text(claim)
+% What the claim file says, or "" when it can't be read
 s = "";
 if isfile(claim)
     try

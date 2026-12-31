@@ -51,10 +51,12 @@ stop_on(t.id < 1 | t.id > 1e6 | t.id ~= round(t.id), "an ID that isn't a whole n
 again = true(height(t), 1);
 again(first) = false;
 stop_on(again, "an ID used before");
+% ASSUMPTION: a tower's height says what area it is in. The file has no area column
 [known, t.area_code] = ismember(t.height_m, opts.area_height_m);
 stop_on(~known, "a height that isn't " + strjoin(compose("%g", opts.area_height_m), ", ") + " m");
 
     function stop_on(bad, what)
+        % Stop when any row is bad, and give the first Excel rows
         if any(bad)
             rows = find(bad, 5) + 1;                 % Excel row numbers, after the header
             error("agg:BaseStations", "%s: %d row(s) have %s. First Excel rows: %s.", file, nnz(bad), what, strjoin(string(rows), ", "));

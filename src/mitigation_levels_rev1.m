@@ -110,6 +110,7 @@ t.population(t.protected) = people.zones.population;
 sites = t(:, ["data_label1", "mitigation_db", "n_off", "n_reduced", "max_km", "population", "note"]);
 
 [~, k] = ismember(compose("%gdB", levels), people.summary.mitigation);
+% EQ: availability = 1 - people inside any outline / all people. OUTPUT: a person inside two outlines counts once
 nationwide = table(levels.', people.summary.encumbered_population(k), 1 - people.summary.encumbered_fraction(k), ...
     VariableNames=["mitigation_db", "population_inside", "availability"]);
 

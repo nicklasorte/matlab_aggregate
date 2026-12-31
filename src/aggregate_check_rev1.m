@@ -28,10 +28,12 @@ C.agg_dbm = mc_run_step_rev1(app, S, key, 2, R.mc_size, @mc_aggregate_power_rev1
     name="aggcheck_" + stable_hash_rev1(off));
 C.level_dbm = zeros(num_d, p, num_q);
 for q = 1:num_q
+    % OUTPUT: the percentile, over the iterations, of the power sum. prctile interpolates between two iterations
     C.level_dbm(:, :, q) = reshape(prctile(C.agg_dbm, R.percentile(q), 1), num_d, p);
 end
 if any(isnan(C.level_dbm), "all")
     error("agg:Part2", "An aggregate isn't a number.");
 end
+% EQ: pass when level (dBm) <= limit (dBm) + margin (dB), at every antenna and criterion
 C.pass = all(C.level_dbm <= reshape(R.limit_dbm, 1, 1, num_q) + R.margin, [2 3]);
 end

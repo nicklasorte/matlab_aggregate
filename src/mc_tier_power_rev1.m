@@ -30,6 +30,7 @@ for d = 1:size(factor, 2)
     if any(on)
         for a = 1:size(P, 3)
             total = cumsum(factor(on, d).*P(on, :, a), 1);
+            % EQ: aggregate (dBm) = 10*log10(sum of factor*power in mW)
             agg_dbm(:, d, a) = 10*log10(total(end, :));
         end
     end

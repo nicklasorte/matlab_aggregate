@@ -21,8 +21,11 @@ end
 [n, p] = size(S.fixed_dbm);
 loss = S.loss_db + S.clutter_db;
 if numel(S.reliability) > 1
+    % ASSUMPTION: towers are ranked by their power at 50% path loss and 50% clutter, so the order doesn't
+    % change from one iteration to the next
     middle = min(max(50, S.reliability(1)), S.reliability(end));
     loss = interp1(S.reliability, loss(:, :), middle);
 end
+% EQ: median power (dBm) = fixed_dbm - path loss at 50% - clutter at 50%
 [~, order] = sort(S.fixed_dbm - reshape(loss, n, p), 1, "descend");
 end

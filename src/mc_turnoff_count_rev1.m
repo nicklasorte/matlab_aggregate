@@ -31,6 +31,7 @@ for a = 1:size(order, 2)
     for d = 1:numel(distance_km)
         total = cumsum(P(weakest_first(away_km <= distance_km(d)), :, a), 1);
         for q = 1:numel(limit_mw)
+            % EQ: need = number of running sums (mW), weakest tower first, that are over the limit
             need(:, d, a, q) = sum(total > limit_mw(q), 1);      % whole numbers: sum is exact
         end
     end

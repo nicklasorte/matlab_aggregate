@@ -35,6 +35,7 @@ r.clutter_db = at(one.clutter_db, r.clutter_percent);
 r.received_dbm = reshape(10*log10(mc_received_power_rev1(app, one, key, step, iteration)), 1, []);
 
     function x = at(table_db, q)
+        % The table (dB) at percentage q, for each antenna
         x = reshape(table_db, numel(S.reliability), []);
         if height(x) > 1
             x = interp1(S.reliability, x, q);

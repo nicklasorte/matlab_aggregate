@@ -63,6 +63,7 @@ km = Inf(n, 1);
 for p = 1:height(rx)                               % a few antennas
     km = min(km, distance(rx(p, 1), rx(p, 2), towers(:, 1), towers(:, 2), wgs84Ellipsoid("km")));
 end
+% OUTPUT: from the farthest tower to its nearest antenna, on the WGS84 ellipsoid (km)
 z.max_km = max(km);
 
 % Azimuth zone, around the middle of the antennas as the old Part 3 does
@@ -78,6 +79,7 @@ z.azimuth = radial_bound_rev2(app, middle, pts, min_dist_km);
 % Hull. Points on one line give no polygon, or one with no area
 w = warning("off", "MATLAB:boundary:CollinearPoints");
 restore = onCleanup(@() warning(w));
+% ASSUMPTION: the edges of the hull are straight in latitude and longitude, not on the ellipsoid
 b = boundary(pts(:, 2), pts(:, 1), 0);
 clear restore
 extent = max(range(pts(:, 1)), range(pts(:, 2)));

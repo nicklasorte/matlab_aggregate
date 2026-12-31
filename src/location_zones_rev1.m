@@ -58,6 +58,7 @@ z = table(name(k), id, cell(numel(id), 1), strings(numel(id), 1), strings(numel(
     VariableNames=["zone_id", "site_id", "polygon", "description", "services", "distance_km", "aggregate_km", "single_km"]);
 for j = 1:numel(id)
     q = T(g == j, :);
+    % OUTPUT: the union of the receivers' zones. Edges are straight in latitude and longitude
     z.polygon{j} = together(q.polygon);
     s = unique(service(i(g == j)));
     s = s(s ~= "");
@@ -73,6 +74,7 @@ end
 
 % ------------------------------------------------------------------------
 function v = text_of(t, name)
+% A text column, stripped. "" for a blank cell, and for a column that isn't there
 v = strings(height(t), 1);
 if ismember(name, string(t.Properties.VariableNames))
     v = strip(string(t.(name)));
@@ -81,6 +83,7 @@ end
 end
 
 function v = filled(v, other)
+% v with each blank taken from other
 v(v == "") = other(v == "");
 end
 

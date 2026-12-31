@@ -29,9 +29,13 @@ arguments
     step (1, 1) double
     iterations (1, :) double
 end
+% RANDOM: one path loss percentage and one clutter percentage for each tower and iteration,
+% independent of each other and of the other towers. Every antenna at the site shares them
 loss = look_up(S.loss_db, S.reliability, mc_draw_uniform_rev1(app, key, step, 1, iterations, S.id));
 loss = loss + look_up(S.clutter_db, S.reliability, mc_draw_uniform_rev1(app, key, step, 2, iterations, S.id));
 [n, p] = size(S.fixed_dbm);
+% EQ: power (mW) = 10^((fixed_dbm - path loss - clutter)/10), with fixed_dbm = EIRP + tower gain +
+% receive gain, in dBm for handsets and dBm/MHz for base stations
 P = 10.^((reshape(S.fixed_dbm, n, 1, p) - loss)/10);
 end
 
@@ -57,5 +61,6 @@ gap = reliability(left + 1) - low;
 w = (u - reshape(low(part), size(u)))./reshape(gap(part), size(u));     % weight of the value to the right
 clear u                                        % as large as the power: a worker's memory matters
 at = reshape(left(part), size(w)) + tower;     % linear index of the value to the left
+% EQ: loss (dB) = (1 - w)*left + w*right, linear in dB between the two nearest percentages of the table
 x = (1 - w).*reshape(table_db(at), size(at)) + w.*reshape(table_db(at + 1), size(at));
 end

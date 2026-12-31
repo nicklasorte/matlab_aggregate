@@ -53,6 +53,7 @@ for set = ["convex", "concave"; "hull", "azimuth"]
 end
 
     function save_as(t, name, site)
+        % Write one table with its site column, and keep its name
         files(end + 1, 1) = set(1) + name + tag + ".xlsx";
         writetable([table(site, VariableNames="site"), t], fullfile(folder, files(end)));
     end

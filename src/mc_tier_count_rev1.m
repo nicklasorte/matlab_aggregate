@@ -69,6 +69,7 @@ for a = 1:size(order, 2)
         for b = find(done > 0 & state.tier_factor > 0)
             fixed = fixed + state.tier_factor(b)*(total_from_weakest(top(b), :) - total_from_weakest(bottom(b), :));
         end
+        % EQ: total(k) = fixed + a*sum(p) + (b - a)*(sum of p over the k weakest), all in mW
         base = fixed + state.a*total_from_weakest(left, :);
         total = base + (state.b - state.a)*total_from_weakest(1:left, :);
         for q = 1:num_q

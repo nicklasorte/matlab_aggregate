@@ -93,6 +93,7 @@ end
 
 % ------------------------------------------------------------------------
 function x = one_chunk(S, key, step, range, block, statistic, args)
+% The statistic of the iterations range(1) to range(2), at most block of them at a time
 first = range(1):block:range(2);
 x = cell(numel(first), 1);
 for b = 1:numel(first)
