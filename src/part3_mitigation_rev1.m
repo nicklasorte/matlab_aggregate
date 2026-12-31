@@ -43,7 +43,7 @@ arguments
     rev_folder (1, 1) string {mustBeFolder}
     parallel_flag (1, 1) double {mustBeMember(parallel_flag, [0 1])}
     workers (1, 1) double {mustBeInteger, mustBeNonnegative}
-    cell_sim_data cell
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data)}
     opts.tf_recalc (1, 1) logical = false
     opts.tf_maps (1, 1) logical = false
 end

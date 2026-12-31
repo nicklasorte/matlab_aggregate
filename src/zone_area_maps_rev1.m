@@ -20,11 +20,11 @@ function files = zone_area_maps_rev1(app, zones, areas, c, folder, stem)
 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
-    zones table
-    areas (1, 1) struct
-    c (1, 1) struct
+    zones table {must_have_columns_rev1(zones, ["zone_id", "polygon"])}
+    areas (1, 1) struct {must_have_fields_rev1(areas, ["peas", "urban_areas", "hits"])}
+    c (1, 1) struct {must_have_fields_rev1(c, ["pea", "ua_boundary"])}
     folder (1, 1) string
-    stem (1, 1) string
+    stem (1, 1) string {mustBeNonzeroLengthText}
 end
 files = strings(0, 1);
 n = [full(sum(areas.hits.peas, 1)); full(sum(areas.hits.urban_areas, 1)); full(sum(areas.hits.tracts, 1))].';

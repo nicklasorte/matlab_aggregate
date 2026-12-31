@@ -57,7 +57,7 @@ function out = part4_phases_rev1(app, rev_folders, cell_sim_data, receivers, out
 
 arguments
     app
-    rev_folders (1, :) string
+    rev_folders (1, :) string {mustBeNonempty}
     cell_sim_data (1, :) cell
     receivers table
     out_folder (1, 1) string

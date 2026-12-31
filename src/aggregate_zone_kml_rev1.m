@@ -24,8 +24,8 @@ function file = aggregate_zone_kml_rev1(app, zones, file)
 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
-    zones table
-    file (1, 1) string
+    zones table {must_have_columns_rev1(zones, ["zone_id", "polygon"])}
+    file (1, 1) string {mustBeNonzeroLengthText}
 end
 has = ~cellfun(@isempty, zones.polygon);
 if ~any(has)

@@ -31,8 +31,8 @@ function result = run_single_entry_rev1(app, s, in)
 
 arguments
     app
-    s (1, 1) struct
-    in (1, 1) struct
+    s (1, 1) struct {must_have_fields_rev1(s, ["workbook", "rev_folder", "terrain_folder", "workers", "check_only", "stop_after", "tf_recalculate"])}
+    in (1, 1) struct {must_have_fields_rev1(in, ["Run", "Locations", "Points", "Satellites", "Selectivity"])}
 end
 steps = ["read", "init", "part0", "part1", "part2"];
 last = min([find(steps == s.stop_after), numel(steps)]);
@@ -90,7 +90,7 @@ end
 
 % part0
 [~, boundary] = part0_us_boundary_rev1();
-land = "land " + boundary + " " + part0_code_sha256_rev1(fileparts(mfilename("fullpath")), ["single_entry_land_points_rev1"; "part0_on_the_sea_rev1"; "part0_us_boundary_rev1"]);
+land = "land " + boundary + " " + part0_code_sha256_rev1(fileparts(mfilename("fullpath")), ["single_entry_land_points_rev1"; "part0_on_the_sea_rev1"; "part0_us_boundary_rev1"; "must_be_lat_lon_rev1"; "must_have_fields_rev1"]);
 p = part0_sim_points_rev15(app, rev, built.cell_sim_data, table(), rev_inputs=part0_rev_inputs_rev1(app, rev), tf_recalc=redo("part0"), ...
     point_filter_fn=@single_entry_land_points_rev1, point_filter_sha=land);
 [~, k] = ismember(t.data_label1, p.data_label1);

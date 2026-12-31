@@ -23,8 +23,8 @@ function bs = single_entry_land_points_rev1(app, bs, info, opts)
 
 arguments
     app
-    bs (:, 5) double
-    info (1, 1) struct
+    bs (:, 5) double {must_be_lat_lon_rev1(bs)}
+    info (1, 1) struct {must_have_fields_rev1(info, ["base_protection_pts", "spacing_km", "label"])}
     opts.elevation_fn function_handle {mustBeScalarOrEmpty} = function_handle.empty
 end
 rx = info.base_protection_pts;

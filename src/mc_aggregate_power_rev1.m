@@ -13,7 +13,7 @@ arguments
     app %#ok<INUSA> app keeps the shared call signature
     P (:, :, :) double
     S (1, 1) struct %#ok<INUSA> mc_run_step_rev1 passes it to every statistic
-    off (:, :) logical
+    off (:, :) logical {must_match_rows_rev1(off, P)}
 end
 agg_dbm = -Inf(size(P, 2), size(off, 2), size(P, 3));
 for d = 1:size(off, 2)

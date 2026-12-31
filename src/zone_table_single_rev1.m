@@ -29,7 +29,7 @@ function t = zone_table_single_rev1(app, rev_folder, cell_sim_data, reliability)
 arguments
     app %#ok<INUSA> app keeps the shared call signature
     rev_folder (1, 1) string {mustBeFolder}
-    cell_sim_data cell
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data, ["base_protection_pts", "sim_radius_km"])}
     reliability (1, 1) double {mustBePositive, mustBeLessThan(reliability, 100)}
 end
 rev_folder = strip(rev_folder, "right", filesep);

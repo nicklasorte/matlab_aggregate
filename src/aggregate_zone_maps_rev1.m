@@ -24,8 +24,8 @@ function files = aggregate_zone_maps_rev1(app, zones, pea, folder, opts)
 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
-    zones table
-    pea table
+    zones table {must_have_columns_rev1(zones, ["mitigation", "polygon"])}
+    pea table {must_have_columns_rev1(pea, ["boundary", "encumbered_fraction"])}
     folder (1, 1) string {mustBeFolder}
     opts.lead_mitigation (1, 1) string = "part2_distance"
     opts.title (1, 1) string = ""

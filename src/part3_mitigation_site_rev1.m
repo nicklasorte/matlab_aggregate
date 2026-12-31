@@ -112,10 +112,10 @@ function part3_result = part3_mitigation_site_rev1(app, rev_folder, cell_sim_dat
 arguments
     app
     rev_folder (1, 1) string {mustBeFolder}
-    cell_sim_data cell
-    label (1, 1) string
-    opts.workers (1, 1) double = 0
-    opts.num_chunks (1, :) double = []
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data, "base_protection_pts")}
+    label (1, 1) string {mustBeNonzeroLengthText}
+    opts.workers (1, 1) double {mustBeInteger, mustBeNonnegative} = 0
+    opts.num_chunks (1, :) double {mustBeInteger, mustBePositive} = []
     opts.save_result (1, 1) logical = true
     opts.tf_recalc (1, 1) logical = false
     opts.tf_maps (1, 1) logical = false
@@ -126,7 +126,7 @@ folder = part0_site_folder_rev1(rev_folder, label);
 m = reductions_of(app, rev_folder, cell_sim_data, label);
 [code, code_files] = part0_code_sha256_rev1(fileparts(mfilename("fullpath")), ["aggregate_mitigation_check_rev1"; ...
     "aggregate_mitigation_list_rev1"; "aggregate_zone_kml_rev1"; "mc_tier_count_rev1"; "mc_tier_power_rev1"; "mitigation_zone_rev1"; ...
-    "part3_mitigation_site_rev1"; "site_reductions_rev1"]);
+    "must_be_lat_lon_rev1"; "must_have_columns_rev1"; "part3_mitigation_site_rev1"; "site_reductions_rev1"]);
 file = fullfile(folder, label + "_part3_result.mat");
 header = string(cell_sim_data(1, :));
 row = find(string(cell_sim_data(2:end, 1)) == label) + 1;

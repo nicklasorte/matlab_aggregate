@@ -58,7 +58,7 @@ function t = aggregate_zone_table_rev1(app, rev_folder, cell_sim_data, opts)
 arguments
     app
     rev_folder (1, 1) string {mustBeFolder}
-    cell_sim_data cell
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data, ["base_protection_pts", "sim_radius_km"])}
     opts.site_id table = table()
 end
 rev_folder = strip(rev_folder, "right", filesep);

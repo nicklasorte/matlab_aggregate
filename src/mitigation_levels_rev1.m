@@ -43,7 +43,7 @@ function out = mitigation_levels_rev1(app, rev_folder, cell_sim_data, levels_db,
 arguments
     app
     rev_folder (1, 1) string {mustBeFolder}
-    cell_sim_data cell
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data, "base_protection_pts")}
     levels_db (1, :) double {mustBeNonnegative, mustBeFinite}
     out_folder (1, 1) string
     opts.workers (1, 1) double {mustBeInteger, mustBeNonnegative} = 0

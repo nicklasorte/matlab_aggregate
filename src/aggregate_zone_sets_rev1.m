@@ -32,7 +32,7 @@ arguments
     app %#ok<INUSA> app keeps the shared call signature
     zone_km (1, :) double {mustBeNonempty}
     step_km (1, 1) double {mustBePositive}
-    top_km (1, 1) double
+    top_km (1, 1) double {mustBeNonnegative, mustBeFinite}
     lists_at (1, 1) function_handle
     check (1, 1) function_handle
 end

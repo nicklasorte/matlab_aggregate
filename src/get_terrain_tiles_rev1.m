@@ -19,8 +19,8 @@ function n = get_terrain_tiles_rev1(app, points, radius_km, get_fn)
 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
-    points (:, :) double
-    radius_km (1, 1) double {mustBePositive}
+    points (:, :) double {mustBeFinite, must_be_lat_lon_rev1(points)}
+    radius_km (1, 1) double {mustBePositive, mustBeFinite}
     get_fn (1, 1) function_handle = @(region) itm_setup_rev1(region=region)
 end
 folder = string(getenv("MATLAB_ITM_TERRAIN_DIR"));

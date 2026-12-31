@@ -18,7 +18,7 @@ function labels = single_entry_record_rev1(app, rev_folder, cell_sim_data)
 arguments
     app %#ok<INUSA> app keeps the shared call signature
     rev_folder (1, 1) string {mustBeFolder}
-    cell_sim_data cell
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data)}
 end
 rev_folder = strip(rev_folder, "right", filesep);
 [~, leaf] = fileparts(rev_folder);

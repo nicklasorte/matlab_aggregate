@@ -26,7 +26,7 @@ function u = mc_draw_uniform_rev1(app, key, step, variable, iterations, id)
 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
-    key (1, 1) struct
+    key (1, 1) struct {must_have_fields_rev1(key, ["seed", "stream_base"])}
     step (1, 1) double {mustBeMember(step, 1:3)}
     variable (1, 1) double {mustBeMember(variable, 1:4)}
     iterations (1, :) double

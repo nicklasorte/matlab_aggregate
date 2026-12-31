@@ -29,6 +29,16 @@ function T = aggregate_turnoff_list_rev1(app, S, key, R, distance_km, varargin)
 %
 %   DRAFT//PRE-DECISIONAL.
 
+arguments
+    app
+    S (1, 1) struct {must_have_fields_rev1(S, ["id", "reliability", "dist_km", "fixed_dbm", "loss_db", "clutter_db"])}
+    key (1, 1) struct {must_have_fields_rev1(key, ["seed", "stream_base"])}
+    R (1, 1) struct {must_have_fields_rev1(R, ["mc_size", "percentile", "limit_dbm", "move_list_margin", "tf_full_turnoff"])}
+    distance_km {mustBeNumeric, mustBeNonnegative}     % any shape
+end
+arguments (Repeating)
+    varargin                                           % name-value options of mc_run_step_rev1, which checks them
+end
 distance_km = distance_km(:);
 [n, p] = size(S.dist_km);
 num_d = numel(distance_km);

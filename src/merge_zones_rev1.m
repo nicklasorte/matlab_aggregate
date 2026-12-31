@@ -54,8 +54,8 @@ function t = merge_zones_rev1(app, aggregate, single)
 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
-    aggregate table
-    single table
+    aggregate table {must_have_columns_rev1(aggregate, ["data_label1", "source", "mitigation", "mitigation_db", "shape", "status", "in_total", "distance_km", "n_towers", "polygon", "note"])}
+    single table {must_have_columns_rev1(single, ["data_label1", "mitigation_db", "status", "distance_km", "radius_km", "polygon"])}
 end
 lost = setdiff(unique(aggregate.data_label1), unique(single.data_label1));
 if ~isempty(lost)

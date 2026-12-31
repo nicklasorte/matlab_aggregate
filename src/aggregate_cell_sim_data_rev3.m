@@ -75,7 +75,7 @@ function [cell_sim_data, run, fdr, cases] = aggregate_cell_sim_data_rev3(app, in
 
 arguments
     app
-    in (1, 1) struct
+    in (1, 1) struct {must_have_fields_rev1(in, ["Run", "Locations", "Points", "Satellites", "Selectivity"])}
 end
 r = in.Run;
 if r.tx_source == "ue_grid"                       % the handsets' own values, in the row and in run

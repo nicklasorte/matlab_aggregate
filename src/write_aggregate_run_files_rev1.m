@@ -49,7 +49,7 @@ function files = write_aggregate_run_files_rev1(app, rev_folder, cell_sim_data, 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
     rev_folder (1, 1) string {mustBeFolder}
-    cell_sim_data cell
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data)}
     run (1, 1) struct
     towers table
 end

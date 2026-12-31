@@ -35,17 +35,17 @@ function value = mc_run_step_rev1(app, S, key, step, mc_size, statistic, args, o
 
 arguments
     app
-    S (1, 1) struct
-    key (1, 1) struct
-    step (1, 1) double
+    S (1, 1) struct {must_have_fields_rev1(S, ["id", "reliability", "fixed_dbm", "loss_db", "clutter_db"])}
+    key (1, 1) struct {must_have_fields_rev1(key, ["seed", "stream_base"])}
+    step (1, 1) double {mustBeMember(step, 1:3)}      % 1 turnoff list, 2 aggregate check, 3 fresh draws
     mc_size (1, 1) double {mustBeInteger, mustBePositive}
     statistic (1, 1) function_handle
     args cell
     opts.workers (1, 1) double {mustBeInteger, mustBeNonnegative} = 0
-    opts.num_chunks (1, :) double = []
+    opts.num_chunks (1, :) double {mustBeInteger, mustBePositive} = []
     opts.max_values (1, 1) double {mustBePositive} = 2e7
     opts.folder (1, 1) string = ""
-    opts.name (1, 1) string = "chunk"
+    opts.name (1, 1) string {mustBeNonzeroLengthText} = "chunk"
     opts.file_key (1, 1) string = ""
 end
 if isempty(opts.num_chunks)

@@ -24,7 +24,7 @@ function files = part4_site_tables_rev1(app, T, folder, tag)
 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
-    T table
+    T table {must_have_columns_rev1(T, ["data_label1", "mitigation", "mitigation_db", "shape", "in_total", "distance_km", "population"])}
     folder (1, 1) string {mustBeFolder}
     tag (1, 1) string
 end

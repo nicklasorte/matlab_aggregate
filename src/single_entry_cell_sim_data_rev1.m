@@ -48,7 +48,7 @@ function [cell_sim_data, run, fdr, cases] = single_entry_cell_sim_data_rev1(app,
 
 arguments
     app
-    in (1, 1) struct
+    in (1, 1) struct {must_have_fields_rev1(in, ["Run", "Locations", "Points", "Satellites", "Selectivity"])}
 end
 handset = in.Run.tx_source == "ue_grid";
 if ~handset

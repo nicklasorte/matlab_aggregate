@@ -14,7 +14,7 @@ function n = aggregate_coordination_map_rev1(app, polygons, file, opts)
 arguments
     app %#ok<INUSA> app keeps the shared call signature
     polygons (:, 1) cell
-    file (1, 1) string
+    file (1, 1) string {mustBeNonzeroLengthText}
     opts.basemap (1, 1) string = "streets-light"
     opts.title (1, 1) string = "Coordination zones"
 end

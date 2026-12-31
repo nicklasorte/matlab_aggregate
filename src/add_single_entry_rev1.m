@@ -26,8 +26,8 @@ function T = add_single_entry_rev1(app, T, cell_sim_data, single_folders, reliab
 
 arguments
     app
-    T table
-    cell_sim_data (1, :) cell
+    T table {must_have_columns_rev1(T, "data_label1")}
+    cell_sim_data (1, :) cell {mustBeNonempty}
     single_folders (1, :) string {mustBeFolder}
     reliability (1, 1) double {mustBePositive, mustBeLessThan(reliability, 100)}
 end

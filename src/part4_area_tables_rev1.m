@@ -24,7 +24,7 @@ function files = part4_area_tables_rev1(app, r, folder, tag)
 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
-    r (1, 1) struct
+    r (1, 1) struct {must_have_fields_rev1(r, ["pea", "urban_area"])}
     folder (1, 1) string {mustBeFolder}
     tag (1, 1) string
 end

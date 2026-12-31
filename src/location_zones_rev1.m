@@ -24,8 +24,8 @@ function z = location_zones_rev1(app, T, receivers)
 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
-    T table
-    receivers table
+    T table {must_have_columns_rev1(T, ["data_label1", "status", "polygon", "distance_km", "aggregate_km", "single_km"])}
+    receivers table {must_have_columns_rev1(receivers, "data_label1")}
 end
 if numel(unique(T.data_label1)) < height(T)
     error("agg:Merge", "A receiver has more than one row: give the rows of one mitigation and shape.");

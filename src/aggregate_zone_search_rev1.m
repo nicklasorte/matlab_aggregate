@@ -38,7 +38,7 @@ arguments
     sim_radius_km (1, 1) double {mustBePositive}
     step_km (1, 1) double
     look_ahead (1, 1) double {mustBeInteger, mustBePositive} = 1
-    early_km (:, 1) double = zeros(0, 1)
+    early_km (:, 1) double {mustBeNonnegative} = zeros(0, 1)
 end
 top = floor(sim_radius_km/step_km)*step_km;
 if log2(sim_radius_km) ~= round(log2(sim_radius_km)) || sim_radius_km < 1

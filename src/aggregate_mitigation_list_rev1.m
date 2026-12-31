@@ -49,10 +49,10 @@ function L = aggregate_mitigation_list_rev1(app, S, key, R, zone_km, reductions_
 
 arguments
     app
-    S (1, 1) struct
-    key (1, :) struct
-    R (1, 1) struct
-    zone_km (1, 1) double
+    S (1, 1) struct {must_have_fields_rev1(S, ["id", "reliability", "dist_km", "fixed_dbm", "loss_db", "clutter_db"])}
+    key (1, :) struct {mustBeNonempty, must_have_fields_rev1(key, ["seed", "stream_base"])}
+    R (1, 1) struct {must_have_fields_rev1(R, ["mc_size", "percentile", "limit_dbm", "move_list_margin"])}
+    zone_km (1, 1) double {mustBeNonnegative}
     reductions_db (1, :) double
     extra_db (1, :) double = 0
     run_options (1, :) cell = {}

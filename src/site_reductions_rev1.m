@@ -11,7 +11,7 @@ function m = site_reductions_rev1(app, rev_folder, cell_sim_data, label)
 arguments
     app %#ok<INUSA> app keeps the shared call signature
     rev_folder (1, 1) string
-    cell_sim_data cell
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data)}
     label (1, 1) string
 end
 m = [];

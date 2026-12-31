@@ -118,6 +118,7 @@ T = opts.zones;
 if isempty(T)
     T = aggregate_zone_table_rev1(app, rev_folder, cell_sim_data, site_id=opts.site_id);
 end
+must_have_columns_rev1(T, ["data_label1", "site_id", "source", "mitigation", "mitigation_db", "shape", "status", "in_total", "distance_km", "n_towers", "polygon", "note"]);
 
 census = opts.census;
 if isempty(census)
@@ -127,7 +128,8 @@ else
 end
 [code, code_files] = part0_code_sha256_rev1(fileparts(mfilename("fullpath")), ["aggregate_zone_kml_rev1"; "aggregate_zone_maps_rev1"; ...
     "aggregate_zone_table_rev1"; "file_sha256_rev1"; "mitigation_zone_rev1"; "part0_code_sha256_rev1"; "part4_area_tables_rev1"; ...
-    "part4_census_rev1"; "part4_population_rev1"; "part4_site_tables_rev1"; "site_reductions_rev1"; "save_atomic_rev1"]);
+    "part4_census_rev1"; "part4_population_rev1"; "part4_site_tables_rev1"; "site_reductions_rev1"; "save_atomic_rev1"; ...
+    "must_be_cell_sim_data_rev1"; "must_be_lat_lon_rev1"; "must_have_columns_rev1"; "must_have_fields_rev1"]);
 census_key = census_info;
 if isfield(census_key, "files")
     census_key.files = cellstr(census_key.files.sha256);

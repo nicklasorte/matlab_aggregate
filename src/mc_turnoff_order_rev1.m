@@ -16,7 +16,7 @@ function order = mc_turnoff_order_rev1(app, S)
 
 arguments
     app %#ok<INUSA> app keeps the shared call signature
-    S (1, 1) struct
+    S (1, 1) struct {must_have_fields_rev1(S, ["reliability", "fixed_dbm", "loss_db", "clutter_db"])}
 end
 [n, p] = size(S.fixed_dbm);
 loss = S.loss_db + S.clutter_db;

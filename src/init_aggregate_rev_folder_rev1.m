@@ -66,7 +66,7 @@ function out = init_aggregate_rev_folder_rev1(app, workbook, rev_folder, opts)
 arguments
     app
     workbook (1, 1) string {mustBeFile}
-    rev_folder (1, 1) string
+    rev_folder (1, 1) string {mustBeNonzeroLengthText}
     opts.tf_itm_dll (1, 1) double {mustBeMember(opts.tf_itm_dll, [0 1])} = 0
     opts.wait_s (1, 1) double {mustBeNonnegative} = 600
     opts.tf_update (1, 1) logical = false

@@ -43,8 +43,8 @@ function [S, R, info] = mc_site_tables_rev1(app, rev_folder, cell_sim_data, labe
 arguments
     app %#ok<INUSA> app keeps the shared call signature
     rev_folder (1, 1) string {mustBeFolder}
-    cell_sim_data cell
-    label (1, 1) string
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data)}
+    label (1, 1) string {mustBeNonzeroLengthText}
 end
 rev_folder = strip(rev_folder, "right", filesep);
 [~, leaf] = fileparts(rev_folder);

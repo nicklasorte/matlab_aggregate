@@ -98,11 +98,11 @@ function [part2_result, chunk_folder] = part2_aggregate_site_rev1(app, rev_folde
 arguments
     app
     rev_folder (1, 1) string {mustBeFolder}
-    cell_sim_data cell
-    label (1, 1) string
-    opts.workers (1, 1) double = 0
-    opts.look_ahead (1, 1) double = 4
-    opts.num_chunks (1, :) double = []
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data)}
+    label (1, 1) string {mustBeNonzeroLengthText}
+    opts.workers (1, 1) double {mustBeInteger, mustBeNonnegative} = 0
+    opts.look_ahead (1, 1) double {mustBeInteger, mustBePositive} = 4
+    opts.num_chunks (1, :) double {mustBeInteger, mustBePositive} = []
     opts.tf_full_curve (1, 1) logical = false
     opts.save_result (1, 1) logical = true
     opts.tf_recalc (1, 1) logical = false
@@ -117,7 +117,8 @@ key = mc_draw_key_rev1(app, R.base_seed, R.draw_rev, label, 1:num_sets);
     "mc_chunk_ranges_rev1"; "mc_site_tables_rev1"; "mc_received_power_rev1"; "mc_turnoff_order_rev1"; "mc_turnoff_count_rev1"; ...
     "mc_aggregate_power_rev1"; "mc_run_step_rev1"; "aggregate_turnoff_list_rev1"; "aggregate_check_rev1"; ...
     "aggregate_zone_search_rev1"; "aggregate_zone_sets_rev1"; "part2_aggregate_site_rev1"; "radius_note_rev1"; ...
-    "part0_code_sha256_rev1"; "part0_site_folder_rev1"; "drop_mitigation_column_rev1"; "save_atomic_rev1"]);
+    "part0_code_sha256_rev1"; "part0_site_folder_rev1"; "drop_mitigation_column_rev1"; "save_atomic_rev1"; ...
+    "must_be_cell_sim_data_rev1"; "must_have_fields_rev1"; "must_match_rows_rev1"]);
 inputs = stable_hash_rev1({S, R, char(code)});
 % CACHE: the chunk folder and the result carry this hash of the draws, every table and run value, and the
 % code. Any change makes a new one, and tf_recalc deletes the current one

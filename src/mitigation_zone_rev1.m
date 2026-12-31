@@ -41,8 +41,8 @@ function z = mitigation_zone_rev1(app, rx_pts, towers)
 
 arguments
     app
-    rx_pts (:, :) double
-    towers (:, :) double
+    rx_pts (:, :) double {must_be_lat_lon_rev1(rx_pts)}
+    towers (:, :) double {must_be_lat_lon_rev1(towers)}
 end
 if height(rx_pts) == 0 || width(rx_pts) < 2 || any(~isfinite(rx_pts(:, 1:2)), "all")
     error("agg:Zone", "The site needs one antenna or more, each with a latitude and a longitude that are numbers.");

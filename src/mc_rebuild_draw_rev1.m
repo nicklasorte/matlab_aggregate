@@ -14,9 +14,9 @@ function r = mc_rebuild_draw_rev1(app, S, key, step, id, iteration)
 
 arguments
     app
-    S (1, 1) struct
-    key (1, 1) struct
-    step (1, 1) double
+    S (1, 1) struct {must_have_fields_rev1(S, ["id", "reliability", "dist_km", "fixed_dbm", "loss_db", "clutter_db"])}
+    key (1, 1) struct {must_have_fields_rev1(key, ["seed", "stream_base"])}
+    step (1, 1) double {mustBeMember(step, 1:3)}      % 1 turnoff list, 2 aggregate check, 3 fresh draws
     id (1, 1) double
     iteration (1, 1) double
 end

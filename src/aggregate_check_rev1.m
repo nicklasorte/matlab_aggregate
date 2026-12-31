@@ -23,6 +23,16 @@ function C = aggregate_check_rev1(app, S, key, R, off, varargin)
 %
 %   DRAFT//PRE-DECISIONAL.
 
+arguments
+    app
+    S (1, 1) struct {must_have_fields_rev1(S, ["id", "reliability", "dist_km", "fixed_dbm", "loss_db", "clutter_db"])}
+    key (1, 1) struct {must_have_fields_rev1(key, ["seed", "stream_base"])}
+    R (1, 1) struct {must_have_fields_rev1(R, ["mc_size", "percentile", "limit_dbm", "margin"])}
+    off (:, :) {mustBeNumericOrLogical, must_match_rows_rev1(off, S)}
+end
+arguments (Repeating)
+    varargin                                           % name-value options of mc_run_step_rev1, which checks them
+end
 [num_d, p, num_q] = deal(size(off, 2), size(S.dist_km, 2), numel(R.limit_dbm));
 C.agg_dbm = mc_run_step_rev1(app, S, key, 2, R.mc_size, @mc_aggregate_power_rev1, {off}, varargin{:}, ...
     name="aggcheck_" + stable_hash_rev1(off));

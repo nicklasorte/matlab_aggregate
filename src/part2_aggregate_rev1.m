@@ -42,8 +42,8 @@ arguments
     rev_folder (1, 1) string {mustBeFolder}
     parallel_flag (1, 1) double {mustBeMember(parallel_flag, [0 1])}
     workers (1, 1) double {mustBeInteger, mustBeNonnegative}
-    cell_sim_data cell
-    opts.look_ahead (1, 1) double = 4
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data, ["draw_rev", "base_seed", "mc_draw_sets"])}
+    opts.look_ahead (1, 1) double {mustBeInteger, mustBePositive} = 4
     opts.tf_full_curve (1, 1) logical = false
     opts.tf_recalc (1, 1) logical = false
 end

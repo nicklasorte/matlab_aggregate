@@ -42,8 +42,8 @@ function out = aggregate_example_rev1(app, rev_folder, cell_sim_data, label, opt
 arguments
     app
     rev_folder (1, 1) string {mustBeFolder}
-    cell_sim_data cell
-    label (1, 1) string
+    cell_sim_data cell {must_be_cell_sim_data_rev1(cell_sim_data, "base_protection_pts")}
+    label (1, 1) string {mustBeNonzeroLengthText}
     opts.folder (1, 1) string = ""
     opts.basemap (1, 1) string = "streets-light"
     opts.workers (1, 1) double {mustBeInteger, mustBeNonnegative} = 0

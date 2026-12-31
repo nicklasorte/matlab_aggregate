@@ -46,7 +46,7 @@ arguments
     app
     rev_folder (1, :) string {mustBeFolder}
     single_folder (1, :) string {mustBeFolder}
-    receivers table
+    receivers table {must_have_columns_rev1(receivers, ["data_label1", "site_id", "last_phase"])}
     reliability (1, 1) double {mustBePositive, mustBeLessThan(reliability, 100)}
     opts.census struct = struct([])
     opts.area_census struct = struct([])

@@ -18,10 +18,10 @@ function need = mc_turnoff_count_rev1(app, P, S, order, distance_km, limit_dbm)
 arguments
     app %#ok<INUSA> app keeps the shared call signature
     P (:, :, :) double
-    S (1, 1) struct
-    order (:, :) double
-    distance_km (:, 1) double
-    limit_dbm (1, :) double
+    S (1, 1) struct {must_have_fields_rev1(S, "dist_km")}
+    order (:, :) double {must_match_rows_rev1(order, P)}
+    distance_km (:, 1) double {mustBeNonnegative}
+    limit_dbm (1, :) double {mustBeNonNan}
 end
 limit_mw = 10.^(limit_dbm/10);
 need = zeros(size(P, 2), numel(distance_km), size(order, 2), numel(limit_mw));

@@ -48,8 +48,8 @@ function out = zone_area_workbook_rev1(app, zones, file, opts)
 
 arguments
     app
-    zones table
-    file (1, 1) string
+    zones table {must_have_columns_rev1(zones, ["zone_id", "polygon"])}
+    file (1, 1) string {mustBeNonzeroLengthText}
     opts.census struct = struct([])
     opts.about (1, 1) string = ""
     opts.tf_maps (1, 1) logical = true
