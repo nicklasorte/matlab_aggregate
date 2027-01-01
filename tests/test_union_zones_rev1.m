@@ -110,6 +110,17 @@ classdef test_union_zones_rev1 < matlab.unittest.TestCase
             tc.verifyError(@() location_zones_rev1(1, T([1 1], :), who), "agg:Merge");
         end
 
+        function a_finished_union_doesnt_stop_the_next_run(tc)
+            % The results folders of an earlier run stay out of the report. A
+            % folder that nobody knows is in it, once
+            rev = fullfile(tc.Tmp, "Rev1");
+            for name = ["union", "part4_population", "part4_phases", "mystery"]
+                mkdir(fullfile(rev, name));
+            end
+            r = check_rev_folder_ready_rev1(1, rev, tf_error=false);
+            tc.verifyEqual(r.where(contains(r.problem, "isn't a site")), "mystery");
+        end
+
         function runner_asks_for_what_the_union_needs(tc)
             % An aggregate workbook, a part that stops too early, and a
             % percentage that single entry doesn't have: all stop before a file

@@ -62,7 +62,8 @@ function report = check_rev_folder_ready_rev1(app, rev_folder, opts)
 %   Folders: a folder in rev_folder that isn't a site of cell_sim_data. The
 %   folder "set aside" doesn't count: it holds sites that left the run
 %   (part0_set_aside_rev1). Neither does a folder whose name
-%   starts with "part4_": Part 4's results, or one that it is writing.
+%   starts with "part4_": Part 4's results, or one that it is writing. Nor
+%   does "union", the joined zones of union_zones_rev1.
 %
 %   Errors: agg:NotReady.
 %
@@ -213,7 +214,7 @@ end
         end
         d = dir(rev_folder);
         sub = string({d([d.isdir]).name});
-        for name = setdiff(sub(~startsWith(sub, ".") & ~startsWith(sub, "part4_")), [labels; "set aside"])
+        for name = setdiff(sub(~startsWith(sub, ".") & ~startsWith(sub, "part4_")), [labels; "set aside"; "union"])
             add(name, "a folder that isn't a site of cell_sim_data. If the site left the run, set tf_recalculate (""part2"" keeps finished path loss): the folder is moved to ""set aside"". Otherwise, move it out of the Rev folder yourself");
         end
     end
