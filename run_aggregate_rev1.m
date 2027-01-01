@@ -131,6 +131,7 @@ s.tf_recalculate      = false;    % true, or parts to redo in the same Rev folde
 s.tf_full_curve       = false;    % true: Part 2 also computes every distance step, as a check. Slower
 s.union_reliability   = 50;       % with run_mode "both" and stop_after "part4": the ITM time percentage of the single-entry zones in the union. NaN: no union
 s.tf_union            = false;    % true: stop at once when the workbook or stop_after wouldn't give the union
+s.pathloss_library    = "";       % a folder of finished path loss to share between runs: the same towers, site, and ITM settings are computed once. "" for none
 s.matlab_single_entry = "";       % the matlab_single_entry folder; "" uses the MATLAB_SINGLE_ENTRY environment variable
 % ----------------------------------------------------------------------------
 
@@ -256,8 +257,14 @@ pool = gcp("nocreate");
 if ~isempty(pool) && ~isa(pool, "parallel.ThreadPool")      % with 0 workers a thread pool can be open. A pool opened earlier doesn't know the terrain folder
     wait(parfevalOnAll(pool, @setenv, 0, "MATLAB_ITM_TERRAIN_DIR", s.terrain_folder));
 end
+if s.pathloss_library ~= "" && ~redo("part1")
+    disp(pathloss_library_copy_rev1(1, s.pathloss_library, s.rev_folder, built.cell_sim_data, "get"))
+end
 part1_calc_pathloss_clutter2108_dist_max64_rev18(1, char(s.rev_folder), double(s.workers > 0), max(s.workers, 1), built.cell_sim_data, 0, redo("part1"), 0);
 check_rev_folder_ready_rev1(1, s.rev_folder, stage="part2");
+if s.pathloss_library ~= ""
+    disp(pathloss_library_copy_rev1(1, s.pathloss_library, s.rev_folder, built.cell_sim_data, "put"))
+end
 result.stopped_after = "part1";
 if last == 4
     print_summary(result.summary, "Part 1 is done, and " + s.rev_folder + " is ready for Part 2.", in.Run);
@@ -364,7 +371,7 @@ end
 function s = check_settings(s)
 % Every setting, before anything is read or written
 bad = strings(0, 1);
-for name = ["workbook", "rev_folder", "terrain_folder", "stop_after", "matlab_single_entry"]
+for name = ["workbook", "rev_folder", "terrain_folder", "stop_after", "pathloss_library", "matlab_single_entry"]
     if ~(isstring(s.(name)) && isscalar(s.(name)))
         bad(end + 1, 1) = name + " must be one piece of text"; %#ok<AGROW> error path
         s.(name) = "";

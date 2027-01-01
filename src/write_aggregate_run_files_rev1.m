@@ -13,7 +13,8 @@ function files = write_aggregate_run_files_rev1(app, rev_folder, cell_sim_data, 
 %     min_binaray_spacing, tf_opt, tf_full_turnoff, mc_percentile
 %                              run, which holds the Run sheet's values
 %     move_list_reliability, agg_check_reliability
-%                              run.reliability, as a K-by-1 column
+%                              run, as columns, or run.reliability when run
+%                              doesn't have them
 %     building_loss, deployment_percentage, maine_exception
 %                              the cell_sim_data columns of those names. Every
 %                              row has to hold the same value. Part 2 loads
@@ -67,8 +68,15 @@ rel = double(run.reliability(:));
 if isempty(rel) || any(~isfinite(rel))
     error("agg:RunFiles", "run.reliability needs one or more finite values.");
 end
-v.move_list_reliability = rel;
-v.agg_check_reliability = rel;
+for name = ["move_list_reliability", "agg_check_reliability"]
+    v.(name) = rel;                                % the whole list, unless run has its own
+    if isfield(run, name)
+        v.(name) = double(run.(name)(:));
+    end
+    if isempty(v.(name)) || ~all(ismember(v.(name), rel))
+        error("agg:RunFiles", "run.%s needs one or more values, each of them on run.reliability.", name);
+    end
+end
 
 header = string(cell_sim_data(1, :));
 for name = ["building_loss", "deployment_percentage", "maine_exception"]

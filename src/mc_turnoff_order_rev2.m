@@ -4,7 +4,8 @@ function order = mc_turnoff_order_rev2(app, S)
 %   the rows of S, strongest median received power first, receive gain
 %   included. Ties go to the lower tower ID (S is sorted by ID).
 %   The median power uses path loss and clutter at 50%, by linear
-%   interpolation, or the nearest end of the list when 50% isn't inside it.
+%   interpolation, or the nearest end of the turnoff list's percentages when 50% isn't
+%   inside them.
 %
 %   With one pointing, the old near-optimal loop (near_opt_sort_idx_man_azi_rev6)
 %   also turns off the strongest tower left each time, so tf_opt 0 and 1 give
@@ -26,7 +27,8 @@ loss = S.loss_db + S.clutter_db;
 if numel(S.reliability) > 1
     % ASSUMPTION: towers are ranked by their power at 50% path loss and 50% clutter, so the order doesn't
     % change from one iteration to the next
-    middle = min(max(50, S.reliability(1)), S.reliability(end));
+    ends = draw_ends_rev1(S, 1);
+    middle = min(max(50, ends(1)), ends(2));
     loss = interp1(S.reliability, loss(:, :), middle);
 end
 % EQ: median power (dBm) = fixed_dbm - path loss at 50% - clutter at 50%

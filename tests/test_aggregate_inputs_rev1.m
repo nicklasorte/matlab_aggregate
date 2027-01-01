@@ -13,7 +13,9 @@ classdef test_aggregate_inputs_rev1 < matlab.unittest.TestCase
             fraction={{"mc_size", 100.5, "whole number"}}, ...
             out_of_range={{"mc_percentile", 101, "outside 1 to 100"}}, ...
             bad_clutter={{"tf_clutter", 2, "must be 0 or 1 or 3"}}, ...
+            in_ratio_too_low={{"in_ratio", -101, "outside -100 to 50"}}, ...
             half_second_criterion={{"second_in_ratio", 0, "both or neither"}}, ...
+            no_path_loss_for_it={{"agg_check_reliability", 20, "isn't on reliability"}}, ...
             missing_tower_file={{"base_station_file", "none.xlsx", "no file"}}, ...
             blank_eirp={{"bs_eirp_dbm_mhz", NaN, "needs it"}})
     end
@@ -72,6 +74,30 @@ classdef test_aggregate_inputs_rev1 < matlab.unittest.TestCase
     end
 
     methods (Test)
+        function very_low_in_ratio(tc)
+            % Some receivers average for a long time, so their limit is far under the noise. The limit is k*T in 1 MHz plus I/N
+            v = tc.values();
+            v.Run.in_ratio = -80;
+            v.Locations.in_ratio = [NaN; -60; NaN];
+            in = read_aggregate_workbook_rev1(1, tc.write(v));
+            tc.verifyEqual(in.Locations.in_ratio(1:2), [-80; -60]);
+        end
+
+        function draw_lists(tc)
+            % reliability is for path loss. A blank draw list is the whole of it
+            v = tc.values();
+            in = read_aggregate_workbook_rev1(1, tc.write(v));
+            tc.verifyEqual(in.Run.move_list_reliability, [10 50 90]);
+            tc.verifyEqual(in.Run.agg_check_reliability, [10 50 90]);
+            v.Run.move_list_reliability = 50;
+            v.Run.agg_check_reliability = [90 10];
+            delete(fullfile(tc.Tmp, "w.xlsx"));
+            in = read_aggregate_workbook_rev1(1, tc.write(v));
+            tc.verifyEqual(in.Run.move_list_reliability, 50);
+            tc.verifyEqual(in.Run.agg_check_reliability, [10 90]);
+            tc.verifyEqual(in.Run.reliability, [10 50 90]);
+        end
+
         function round_trip(tc)
             in = read_aggregate_workbook_rev1(1, tc.write(tc.values()));
             tc.verifyEqual(in.Run.reliability, [10 50 90]);                % sorted

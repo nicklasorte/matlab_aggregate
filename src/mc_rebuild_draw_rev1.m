@@ -26,7 +26,11 @@ if isempty(k)
 end
 one = struct(id=id, reliability=S.reliability, dist_km=S.dist_km(k, :), fixed_dbm=S.fixed_dbm(k, :), ...
     loss_db=S.loss_db(:, k, :), clutter_db=S.clutter_db(:, k, :));
-percent = @(variable) S.reliability(1) + (S.reliability(end) - S.reliability(1))* ...
+ends = draw_ends_rev1(S, step);
+if isfield(S, "draw_percent")
+    one.draw_percent = S.draw_percent;
+end
+percent = @(variable) ends(1) + (ends(2) - ends(1))* ...
     mc_draw_uniform_rev2(app, key, step, variable, iteration, id);
 r.loss_percent = percent(1);
 r.clutter_percent = percent(2);

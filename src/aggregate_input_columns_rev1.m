@@ -32,14 +32,17 @@ x = {
     "Run",         "tx_height_m",           "number", false, NaN,     1,     500,   "m",       "Single entry: height of the tower at each grid point. With tf_clutter 3, 20 is urban, 25 suburban, and 35 rural"
     "Run",         "grid_spacing",          "number", false, NaN,     0.1,   50,    "km",      "Single entry: distance between grid points. Part 0 uses less when sim_radius_km is under 30 times this. A coarse grid makes zones too small: compare with 1 km"
     "Run",         "single_reliability",    "list",   false, NaN,     0.1,   99.9,  "%",       "Single entry: ITM time percentages, each with its own zone. A list (50 10 5) or a range (50:-1:1). Keep the cell in Text format"
+    "Run",         "single_tf_clutter",     "choice", false, NaN,     NaN,   NaN,   "",        "Single entry with towers: its own tf_clutter. 0 none, 1 every tower, 3 by the tower's height"
     "Run",         "carrier_center_mhz",    "number", true,  NaN,     500,   20000, "MHz",     "Center frequency of one transmitter's carrier"
     "Run",         "carrier_bw_mhz",        "number", true,  NaN,     0.01,  1000,  "MHz",     "Occupied bandwidth of one transmitter's carrier"
     "Run",         "FreqMHz",               "number", true,  NaN,     500,   20000, "MHz",     "Frequency for path loss and clutter"
     "Run",         "Tpol",                  "choice", false, 2,       NaN,   NaN,   "",        "ITM polarization: 0 horizontal, 1 vertical"
-    "Run",         "reliability",           "list",   true,  NaN,     0.1,   99.9,  "%",       "ITM time percentages to compute; random draws fall between the lowest and highest"
+    "Run",         "reliability",           "list",   true,  NaN,     0.1,   99.9,  "%",       "ITM time percentages that path loss is computed for"
+    "Run",         "move_list_reliability", "list",   false, NaN,     0.1,   99.9,  "%",       "Turnoff list: path loss and clutter draws fall between the lowest and highest. 50 alone uses 50% every time. Each value must be on reliability"
+    "Run",         "agg_check_reliability", "list",   false, NaN,     0.1,   99.9,  "%",       "Aggregate check: the same, for the check of the total"
     "Run",         "confidence",            "number", false, 50,      0.1,   99.9,  "%",       "ITM confidence"
     "Run",         "tf_clutter",            "choice", true,  NaN,     NaN,   NaN,   "",        "ITU-R P.2108 clutter for towers: 0 none, 1 every tower, 3 urban and suburban only. With ue_grid, every handset has it"
-    "Run",         "in_ratio",              "number", true,  NaN,     -50,   50,    "dB",      "Protection criterion: aggregate I/N"
+    "Run",         "in_ratio",              "number", true,  NaN,     -100,  50,    "dB",      "Protection criterion: aggregate I/N"
     "Run",         "mc_percentile",         "number", true,  NaN,     1,     100,   "%",       "Percentile of the aggregate that must meet in_ratio"
     "Run",         "second_in_ratio",       "number", false, NaN,     -50,   100,   "dB",      "Optional second criterion: aggregate I/N"
     "Run",         "second_mc_percentile",  "number", false, NaN,     1,     100,   "%",       "Percentile for the second criterion"
@@ -82,7 +85,7 @@ x = {
     "Locations",   "Noise_TempK",           "number", false, NaN,     1,     1e4,   "K",       "Overrides Run for this site"
     "Locations",   "rx_ant_gain_dbi",       "number", false, NaN,     -50,   100,   "dBi",     "Overrides Run for this site"
     "Locations",   "tx_height_m",           "number", false, NaN,     1,     500,   "m",       "Single entry: overrides Run for this site"
-    "Locations",   "in_ratio",              "number", false, NaN,     -50,   50,    "dB",      "Overrides Run for this site"
+    "Locations",   "in_ratio",              "number", false, NaN,     -100,  50,    "dB",      "Overrides Run for this site"
     "Locations",   "mc_percentile",         "number", false, NaN,     1,     100,   "%",       "Overrides Run for this site"
     "Locations",   "notes",                 "text",   false, NaN,     NaN,   NaN,   "",        "Not used in the calculation"
     "Points",      "data_label1",           "label",  true,  NaN,     NaN,   NaN,   "",        "Site ID on Locations"
@@ -105,7 +108,7 @@ c.choices(c.name == "tx_source") = "base_stations ue_grid ue_per_sector";
 c.choices(c.name == "rx_gain_model") = "flat s580";
 c.choices(c.name == "pointing_method") = "geometry satellite_toolbox";
 c.choices(c.name == "site_list") = "permanent temporary";
-c.choices(c.name == "tf_clutter") = "0 1 3";
+c.choices(ismember(c.name, ["tf_clutter", "single_tf_clutter"])) = "0 1 3";
 c.choices(ismember(c.name, ["Tpol", "tf_opt", "tf_full_binary_search", "tf_full_turnoff", "ue_tf_full_turnoff"])) = "0 1";
 c.if_blank(:) = "";
 run = c.sheet == "Run";
@@ -116,6 +119,8 @@ c.if_blank(ismember(c.name, ["ant_diameter_m", "satellites"])) = "allowed for fl
 c.if_blank(c.sheet == "Points" & c.name == "sat_id") = "the dish points at all of its site's satellites";
 c.if_blank(run & ismember(c.name, ["tx_height_m", "grid_spacing", "single_reliability"])) = "allowed only when run_mode is aggregate";
 c.if_blank(run & startsWith(c.name, "second_")) = "no second criterion";
+c.if_blank(run & c.name == "single_tf_clutter") = "the same as tf_clutter";
+c.if_blank(run & ismember(c.name, ["move_list_reliability", "agg_check_reliability"])) = "the whole reliability list";
 c.if_blank(run & c.name == "phase_revs") = "only the sites of this run";
 c.if_blank(run & c.name == "draw_rev") = "this Rev folder's own number, so a new Rev gets new draws";
 c.if_blank(c.sheet == "Locations" & ismember(c.name, ["Noise_TempK", "rx_ant_gain_dbi", "tx_height_m", "in_ratio", "mc_percentile"])) = "uses the Run value";

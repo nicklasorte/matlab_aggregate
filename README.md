@@ -72,6 +72,24 @@ The job is made up: two receivers and 400 towers in Kansas. By default,
 Put the tower file beside the workbook. It has the columns `Latitude`,
 `Longitude`, `Height_M`, `AZI`, and `ID`.
 
+### Time percentages
+
+`reliability` lists the ITM time percentages that path loss is computed for. By default,
+the random draws use the whole list. Two optional inputs narrow the draws:
+
+- `move_list_reliability`: for the list of towers that turn off
+- `agg_check_reliability`: for the check of the total
+
+To use 50% every time, set both to `50`. Each value has to be on `reliability`.
+
+### Path loss that runs can share
+
+Path loss is the longest step. Set `pathloss_library` in `run_aggregate_rev1` to a folder,
+and runs with the same towers, receivers, and path loss settings compute it once. A run
+with another protection level, tower power, or set of draws then copies the finished
+files. Part 1 checks each copy against its own inputs and code, and computes it again if
+anything differs.
+
 ## Single entry
 
 `run_mode` on the `Run` sheet is `aggregate` by default. `single_entry` finds
@@ -79,6 +97,9 @@ where one transmitter by itself exceeds the limit, and `both` runs the two.
 Single entry needs `tx_height_m`, `grid_spacing`, and `single_reliability`. Its
 results are in `single_entry/Rev<number>`, beside the aggregate's Rev folder. A
 coarse grid makes the zones too small, so compare with a 1 km grid.
+
+Single entry uses the same `tf_clutter` as the aggregate. To give it another setting, use
+`single_tf_clutter`.
 
 ## Join the two zones
 

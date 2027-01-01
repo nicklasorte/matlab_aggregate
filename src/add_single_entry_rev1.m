@@ -12,7 +12,8 @@ function T = add_single_entry_rev1(app, T, cell_sim_data, single_folders, reliab
 %   noise, receive gain and bandwidth, FDR, polarization loss, antenna size
 %   and pattern, satellites and pointing, and EIRP. A difference stops the
 %   call and names the column, and so does a column that only one of them
-%   has. The limits aren't compared, because the two pipelines state them in
+%   has. Clutter can differ only when the aggregate's row has single_tf_clutter,
+%   and then single entry has to have that value. The limits aren't compared, because the two pipelines state them in
 %   different units. Not compared either: the ITM engine (tf_itm_dll), which
 %   is a setting of the Rev folder and not of the row.
 %   Single entry has no second criterion, so a receiver that has one stops.
@@ -67,6 +68,9 @@ ha = string(a(1, :));
 hs = string(s(1, :));
 names = ["base_protection_pts", "FreqMHz", "Tpol", "tf_clutter", "in_ratio", "Noise_TempK", "rx_ant_gain_mb", "rx_bw_mhz", "fdr_dB", ...
     "X_POL_dB", "ant_diamter_m", "array_ant_pattern", "Sat_ID", "gs_azimuth", "gs_elevation", "bs_eirp_reductions"];
+if any(ha == "single_tf_clutter")                  % the workbook gave single entry its own clutter setting
+    a(2, ha == "tf_clutter") = a(2, ha == "single_tf_clutter");
+end
 for name = names(ismember(names, ha) | ismember(names, hs))
     if ~all([any(ha == name), any(hs == name)])
         error("agg:Merge", "%s: only one of the aggregate and single entry has %s.", label, name);

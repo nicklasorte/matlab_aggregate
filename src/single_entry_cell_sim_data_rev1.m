@@ -68,6 +68,12 @@ end
 if any(isnan(height_m)) || anynan([eirp, spacing_km, radius_km]) || isempty(rel) || anynan(rel)
     error("agg:CellSimData", "Single entry needs an EIRP, a height, a grid spacing, a radius, and a list of percentages for its transmitter.");
 end
+% BRANCH: single entry can have its own clutter setting. Its tower stands for any place on the grid, and the
+% aggregate's towers are real ones with known surroundings
+if ~handset && isfield(r, "single_tf_clutter") && ~isnan(r.single_tf_clutter)
+    in.Run.tf_clutter = r.single_tf_clutter;
+end
+in.Run.single_tf_clutter = NaN;                    % used. Without this, the row below would carry the aggregate's mark
 in.Locations.mc_percentile(:) = r.mc_percentile;   % the aggregate's: not used here
 [cell_sim_data, run, fdr, cases] = aggregate_cell_sim_data_rev3(app, in);
 rel = reshape(rel, 1, []);

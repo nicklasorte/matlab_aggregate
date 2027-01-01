@@ -113,7 +113,17 @@ pool = gcp("nocreate");
 if ~isempty(pool) && ~isa(pool, "parallel.ThreadPool")
     wait(parfevalOnAll(pool, @setenv, 0, "MATLAB_ITM_TERRAIN_DIR", s.terrain_folder));
 end
+library = "";
+if isfield(s, "pathloss_library")
+    library = s.pathloss_library;
+end
+if library ~= "" && ~redo("part1")
+    disp(pathloss_library_copy_rev1(app, library, rev, built.cell_sim_data, "get"))
+end
 part1_calc_pathloss_clutter2108_dist_max64_rev18(app, char(rev), double(s.workers > 0), max(s.workers, 1), built.cell_sim_data, 0, redo("part1"), 0);
+if library ~= ""
+    disp(pathloss_library_copy_rev1(app, library, rev, built.cell_sim_data, "put"))
+end
 result.stopped_after = "part1";
 if last == 4
     return

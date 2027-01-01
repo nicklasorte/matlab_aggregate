@@ -275,6 +275,13 @@ classdef test_merge_zones_rev1 < matlab.unittest.TestCase
                 tc.verifyError(@() add_single_entry_rev1(1, t, {csd}, f, 50), "agg:Merge", c{k, 1});
                 tc.verifyError(@() add_single_entry_rev1(1, t, {with(c{k, 2})}, plain, 50), "agg:Merge", c{k, 1});
             end
+            % Another clutter setting passes only when the aggregate's row asks for it
+            clutter = @(v) [csd, {'tf_clutter'; v}];
+            f = fullfile(tc.Tmp, "c", "Rev7");
+            tc.single_folder(f, clutter(0), {{"A", tc.one_zone(4)}});
+            tc.verifyEqual(unique(add_single_entry_rev1(1, t, {[clutter(3), {'single_tf_clutter'; 0}]}, f, 50).status), "protected");
+            tc.verifyError(@() add_single_entry_rev1(1, t, {[clutter(3), {'single_tf_clutter'; 1}]}, f, 50), "agg:Merge");
+            tc.verifyError(@() add_single_entry_rev1(1, t, {clutter(3)}, f, 50), "agg:Merge");
             % Single entry clears the second criterion, so its value there says nothing
             second = @(v) [csd, {'second_in_ratio'; v}];
             f = fullfile(tc.Tmp, "s", "Rev7");

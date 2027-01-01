@@ -87,11 +87,21 @@ need(get("ant_hor_beamwidth") >= 360, "ant_hor_beamwidth is under 360: Part 2 ev
 aas = one(fullfile(rev_folder, "cell_aas_dist_data.mat"), "cell_aas_dist_data");
 need(~any(aas{2}, "all"), "cell_aas_dist_data holds an EIRP distribution, and Part 2 doesn't draw EIRP");
 reliability = double(get("reliability"));
-for name = ["reliability", "move_list_reliability", "agg_check_reliability"]
-    need(isequal(double(get(name)), reliability) && isequal(one(fullfile(rev_folder, name + ".mat"), name), reliability), ...
-        name + " in the row or in " + name + ".mat differs from the row's reliability");
-end
 need(iscolumn(reliability) && all(diff(reliability) > 0), "reliability must be a rising column");
+for name = ["reliability", "move_list_reliability", "agg_check_reliability"]
+    need(isequal(one(fullfile(rev_folder, name + ".mat"), name), double(get(name))), name + ".mat differs from the site's row");
+end
+% The draws fall between the lowest and highest percentage of each list, as in General_Movelist:
+% row 1 for the turnoff list, and row 2 for the aggregate check
+S.draw_percent = zeros(2);
+for k_list = 1:2
+    lists = ["move_list_reliability", "agg_check_reliability"];
+    x = double(get(lists(k_list)));
+    need(~isempty(x) && all(ismember(x(:), reliability)), lists(k_list) + " has a value that isn't on reliability, or is empty");
+    S.draw_percent(k_list, :) = [min(x), max(x)];
+end
+R.move_list_reliability = S.draw_percent(1, :);    % in R, so that the key of Part 2's results holds them
+R.agg_check_reliability = S.draw_percent(2, :);
 
 % ---- Towers and fixed gains
 bs = one(in_site(label + "_sim_array_list_bs"), "sim_array_list_bs");

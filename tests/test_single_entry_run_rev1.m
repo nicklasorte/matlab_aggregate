@@ -162,6 +162,30 @@ classdef test_single_entry_run_rev1 < matlab.unittest.TestCase
             end
         end
 
+        function single_entry_can_have_its_own_clutter(tc)
+            % tf_clutter 3 for the aggregate and 0 for single entry. Blank, or the same value, changes no row
+            v = tc.values("both");
+            a = aggregate_cell_sim_data_rev3(1, tc.read(v));
+            s = single_entry_cell_sim_data_rev1(1, tc.read(v));
+            tc.verifyEqual(tc.cells(s, "tf_clutter"), {3; 3});
+            v.Run.single_tf_clutter = 3;
+            tc.verifyEqual(aggregate_cell_sim_data_rev3(1, tc.read(v)), a);
+            tc.verifyEqual(single_entry_cell_sim_data_rev1(1, tc.read(v)), s);
+            v.Run.single_tf_clutter = 0;
+            [a0, run_a] = aggregate_cell_sim_data_rev3(1, tc.read(v));
+            [s0, run_s] = single_entry_cell_sim_data_rev1(1, tc.read(v));
+            tc.verifyEqual(a0(:, 1:end - 1), a);                 % one more column, and nothing else
+            tc.verifyEqual(a0(:, end), {'single_tf_clutter'; 0; 0});
+            tc.verifyEqual(tc.cells(s0, "tf_clutter"), {0; 0});
+            tc.verifyFalse(any(string(s0(1, :)) == "single_tf_clutter"));
+            tc.verifyEqual([run_a.tf_clutter, run_s.tf_clutter], [3 0]);
+            tc.verifyEqual(string(tc.cells(s0, "dpa_threshold")), string(tc.cells(s, "dpa_threshold")));   % clutter isn't in the limit
+            v.Run.tx_height_m = 30;                              % with no clutter, the height doesn't have to give an area type
+            tc.verifyEqual(tc.problem(v), "");
+            v.Run.single_tf_clutter = 2;
+            tc.verifySubstring(tc.problem(v), "must be 0 or 1 or 3");
+        end
+
         function run_mode_leaves_the_aggregate_alone(tc)
             v = tc.values("aggregate");                          % one tower file: its hash is in the rows
             a = aggregate_cell_sim_data_rev3(1, tc.read(v));

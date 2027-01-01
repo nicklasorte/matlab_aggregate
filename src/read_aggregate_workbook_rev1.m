@@ -92,7 +92,7 @@ for sheet = ["Locations", "Points", "Satellites", "Selectivity"]
     end
 end
 
-bad = [bad; run_problems(in.Run, want, run_cell, run_bad); site_problems(in); single_entry_problems(in, want, run_cell, run_bad)];
+bad = [bad; run_problems(in.Run, want, run_cell, run_bad); site_problems(in); single_entry_problems(in, want, run_cell, run_bad); draw_list_problems(in.Run, want, run_cell, run_bad)];
 in.base_station_file = "";
 if in.Run.run_mode ~= "single_entry" && in.Run.base_station_file ~= "" && ismember(in.Run.tx_source, ["base_stations", "ue_per_sector"])
     in.base_station_file = fullfile(fileparts(string(which_file(file))), in.Run.base_station_file);
@@ -105,6 +105,12 @@ if ~isempty(bad)
 end
 
 in.Run.reliability = unique(in.Run.reliability);
+for name = ["move_list_reliability", "agg_check_reliability"]
+    if all(isnan(in.Run.(name)))
+        in.Run.(name) = in.Run.reliability;
+    end
+    in.Run.(name) = unique(in.Run.(name));
+end
 in.Run.single_reliability = unique(in.Run.single_reliability);
 in.Run.ue_single_reliability = unique(in.Run.ue_single_reliability);
 in.Run.mitigation_dB = unique(in.Run.mitigation_dB);
@@ -181,6 +187,18 @@ if isnan(r.second_in_ratio) ~= isnan(r.second_mc_percentile) && ~any(already([at
 end
 end
 
+function bad = draw_list_problems(r, want, where, already)
+% The percentages that the draws use have to be ones that path loss is computed for
+bad = strings(0, 1);
+for name = ["move_list_reliability", "agg_check_reliability"]
+    k = find(want.name == name);
+    extra = setdiff(r.(name), r.reliability);
+    if ~all(isnan(r.(name))) && ~already(k) && ~already(want.name == "reliability") && ~isempty(extra)
+        bad(end + 1, 1) = where(k) + ": " + strjoin(compose("%.15g", extra), ", ") + " isn't on reliability, so there is no path loss for it"; %#ok<AGROW> two inputs
+    end
+end
+end
+
 function bad = single_entry_problems(in, want, where, already)
 % What a single-entry run needs, when run_mode asks for one
 bad = strings(0, 1);
@@ -209,7 +227,11 @@ L = in.Locations(in.Locations.run == 1, :);
 h = fillmissing(L.tx_height_m, "constant", r.tx_height_m);
 gap = ~handset & isnan(h) & ~already(at("tx_height_m"));
 bad = [bad; "Locations row " + L.workbook_row(gap) + " (tx_height_m): " + L.data_label1(gap) + " needs a tower height here or on Run, because run_mode is " + r.run_mode];
-if r.tf_clutter == 3 && ~handset
+clutter = r.single_tf_clutter;
+if isnan(clutter)
+    clutter = r.tf_clutter;
+end
+if clutter == 3 && ~handset
     rule = "With tf_clutter 3, it must be 20 (urban), 25 (suburban), or 35 (rural)";
     if any(isnan(L.tx_height_m)) && ~isnan(r.tx_height_m) && ~ismember(r.tx_height_m, [20 25 35])
         bad(end + 1, 1) = where(at("tx_height_m")) + ": " + r.tx_height_m + " m. " + rule;

@@ -175,7 +175,8 @@ end
 % each, and nothing reads them when tx_source isn't grid.
 unused = 1;
 % reliability is a column: Part 2 subtracts it from a column of draws.
-run = struct(FreqMHz=r.FreqMHz, reliability=r.reliability(:), confidence=r.confidence, Tpol=r.Tpol, ...
+run = struct(FreqMHz=r.FreqMHz, reliability=r.reliability(:), move_list_reliability=r.move_list_reliability(:), ...
+    agg_check_reliability=r.agg_check_reliability(:), confidence=r.confidence, Tpol=r.Tpol, ...
     tx_height_m=unused, bs_eirp_reductions=eirp, mitigation_dB=r.mitigation_dB, grid_spacing=unused, ...
     sim_scale_factor=unused, tf_clutter=r.tf_clutter, max_itm_dist_km=unused, tf_itm_dll=0);
 for name = ["margin", "move_list_margin", "mc_size", "sim_radius_km", "tf_full_binary_search", ...
@@ -231,9 +232,12 @@ t.tower_file_sha256(:) = tower_sha;
 cell_sim_data = build_cell_sim_data_rev1(app, t, run);
 
 header = string(cell_sim_data(1, :));
-% Whole lists, for the old Part 2: the shared builder fills these two
-% from the row's reliability, and this keeps them columns
-cell_sim_data(2:end, ismember(header, ["reliability", "move_list_reliability", "agg_check_reliability"])) = {r.reliability(:)};
+% reliability is the list for path loss. Part 2 draws between the ends of the other two: one for the
+% turnoff list, one for the check (as in General_Movelist). The shared builder fills all three from the
+% row's reliability
+for name = ["reliability", "move_list_reliability", "agg_check_reliability"]
+    cell_sim_data(2:end, header == name) = {r.(name)(:)};
+end
 cell_sim_data(2:end, header == "base_protection_pts") = points;
 cell_sim_data(2:end, header == "sat_lon_deg") = sat_lon;
 cell_sim_data(2:end, header == "gs_azimuth") = gs_az;
@@ -249,6 +253,12 @@ for k = 1:n                                   % the hash takes one row at a time
 end
 cell_sim_data(1, end + 1) = {'array_mitigation'};      % after the hash. drop_mitigation_column_rev1 takes it out for Parts 0 to 2
 cell_sim_data(2:end, end) = L.array_mitigation;
+% A mark for the merge: single entry has another clutter setting on purpose. No column when it's the same,
+% so the rows of earlier studies don't change
+if r.tx_source ~= "ue_grid" && isfield(r, "single_tf_clutter") && ~isnan(r.single_tf_clutter) && r.single_tf_clutter ~= r.tf_clutter
+    cell_sim_data(1, end + 1) = {'single_tf_clutter'};
+    cell_sim_data(2:end, end) = {r.single_tf_clutter};
+end
 cases = table(L.site_label, L.data_label1, L.sat_id, cellfun(@(p) size(p, 1), points), ...
     VariableNames=["site_label", "data_label1", "sat_id", "n_points"]);
 end

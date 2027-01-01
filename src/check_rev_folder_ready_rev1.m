@@ -137,14 +137,16 @@ end
     function check_all()
         % ---- Run files
         k = NaN;
+        listed = [];
         for name = ["reliability", "move_list_reliability", "agg_check_reliability"]
             [v, ok] = load_var(name + ".mat", name);
             if ok && ~(is_numeric(v) && iscolumn(v) && ~isempty(v) && all(v > 0 & v < 100))
                 add(name + ".mat", name + " must be a K-by-1 column of values inside (0, 100); it is " + size_text(v));
             elseif ok && name == "reliability"
                 k = numel(v);
-            elseif ok && ~isnan(k) && numel(v) ~= k
-                add(name + ".mat", name + " has " + numel(v) + " values and reliability has " + k + ": path loss has one column for each value of reliability");
+                listed = v;
+            elseif ok && ~isempty(listed) && ~(all(ismember(v, listed)) && all(diff(v) > 0))
+                add(name + ".mat", name + " has " + numel(v) + " values and reliability has " + k + ": its values must rise, and each one must be on reliability, because path loss has one column for each value there");
             end
         end
         vals = struct();
