@@ -55,6 +55,22 @@ classdef test_start_aggregate_rev1 < matlab.unittest.TestCase
             tc.verifyMatches(text, "s\.rev_number\s+= 1;");
         end
 
+        function an_empty_folder_gets_the_pinned_code(tc)
+            % Downloads everything, as a new user does. The commits are the
+            % ones in the pin file, and the submodules are at the commits that
+            % the pinned code names, even when newer code is on main
+            tc.assumeTrue(has_network(), "no network");
+            [~, r] = evalc("start_aggregate_rev1('folder', tc.Tmp, 'check_only', true)");
+            tc.verifyEqual(height(r.summary), 2);
+            code = fullfile(tc.Tmp, "code");
+            pin = regexp(fileread(fullfile(code, "matlab_aggregate", "config", "dependencies_rev1.csv")), "matlab_single_entry,[^,]+,([0-9a-f]+),", "tokens", "once");
+            shared = gitrepo(fullfile(code, "matlab_single_entry"));
+            tc.verifyTrue(startsWith(string(shared.LastCommit.ID), pin{1}));
+            tc.verifyEmpty(shared.ModifiedFiles);              % a submodule at another commit counts as a change
+            itm = webread("https://api.github.com/repos/nicklasorte/matlab_single_entry/contents/ext/matlab_itm?ref=" + pin{1});
+            tc.verifyEqual(string(gitrepo(fullfile(code, "matlab_single_entry", "ext", "matlab_itm")).LastCommit.ID), string(itm.sha));
+        end
+
         function files_that_arent_a_download_stay(tc)
             folder = fullfile(tc.Tmp, "code", "matlab_aggregate");
             mkdir(folder);
@@ -63,4 +79,13 @@ classdef test_start_aggregate_rev1 < matlab.unittest.TestCase
             tc.verifyTrue(isfile(fullfile(folder, "notes.txt")));
         end
     end
+end
+
+function tf = has_network()
+try
+    webread("https://api.github.com/repos/nicklasorte/matlab_aggregate");
+    tf = true;
+catch
+    tf = false;
+end
 end

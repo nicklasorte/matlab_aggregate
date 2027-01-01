@@ -30,7 +30,7 @@ function result = start_aggregate_rev1(varargin)
 %   pipeline's own errors.
 %
 %   Built-ins: gitclone, gitrepo, fetch, merge, createBranch, switchBranch,
-%   updateSubmodules.
+%   webread.
 %
 %   DRAFT//PRE-DECISIONAL.
 
@@ -149,7 +149,8 @@ end
 function commit = get_repo(url, folder, ref)
 % A copy of a repository at a commit, or at the newest code ("main"). A copy
 % that is already at its commit needs no network
-if ~isfolder(fullfile(folder, ".git"))
+git = fullfile(folder, ".git");
+if ~isfolder(git) && ~isfile(git)                   % a file in a repository inside another
     if isfolder(folder) && numel(dir(folder)) > 2
         error("aggStart:Download", "%s has files but isn't a download of %s. Move it, and run again.", folder, url);
     end
@@ -200,7 +201,12 @@ try
         catch                                      % made by an earlier run
         end
         switchBranch(r, name);
-        updateSubmodules(r);
+        try
+            match_submodules(url, folder, string(r.LastCommit.ID));
+        catch e
+            switchBranch(r, "main");                  % else the next run would take this copy as finished
+            rethrow(e);
+        end
     end
 catch e
     error("aggStart:Download", "Couldn't move %s to %s: %s. Delete that folder, and run again.", folder, ref, e.message);
@@ -208,6 +214,25 @@ end
 commit = string(gitrepo(folder).LastCommit.ID);
 if ref ~= "main" && ~startsWith(commit, ref)
     error("aggStart:Download", "%s is at %s, not %s.", folder, extractBefore(commit, 8), ref);
+end
+end
+
+function match_submodules(url, folder, commit)
+% Moves the repositories inside a repository to the commits that it names.
+% gitclone gets them at the newest code. R2025b has no function that moves
+% them, and GitRepository doesn't list them, so GitHub's public API gives the commits
+file = fullfile(folder, ".gitmodules");
+if ~isfile(file)
+    return
+end
+part = regexp(fileread(file), "path\s*=\s*(\S+)\s+url\s*=\s*(\S+)", "tokens");
+for k = 1:numel(part)
+    api = replace(erase(url, ".git" + lineBoundary("end")), "https://github.com/", "https://api.github.com/repos/") + "/contents/" + part{k}{1} + "?ref=" + commit;
+    sub = webread(api);
+    if ~isfield(sub, "sha") || ~matches(string(sub.sha), regexpPattern("[0-9a-f]{40}"))
+        error("aggStart:Download", "GitHub didn't give the commit of %s.", part{k}{1});
+    end
+    get_repo(string(part{k}{2}), fullfile(folder, part{k}{1}), string(sub.sha));
 end
 end
 
